@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Home | Ctrl + Alt + Eat{% endblock title %}
 
@@ -48,14 +49,24 @@
                 {% for recipe in recent_recipes %}
                     <div class="col-12 col-md-6 col-lg-4">
                         <article class="dashboard-card recipe-preview h-100">
-                            <div class="recipe-preview-icon" aria-hidden="true">🍽️</div>
+                            {% if recipe.display_image_url %}
+                                <img src="{{ recipe.display_image_url }}"
+                                    alt="{{ recipe.title }}"
+                                    class="dashboard-recipe-image"
+                                    loading="lazy">
+                            {% else %}
+                                <div class="recipe-preview-icon dashboard-recipe-placeholder"
+                                    aria-hidden="true">🍽️</div>
+                            {% endif %}
                             <h3 class="h5 mt-3 mb-2">
                                 <a href="{{ recipe.get_absolute_url }}" class="text-decoration-none">{{ recipe.title }}</a>
+                                {% if recipe.is_favorite %}<span class="text-danger" aria-label="Favorite">♥</span>{% endif %}
                             </h3>
                             <p class="text-muted small mb-2">
                                 {% if recipe.difficulty %}{{ recipe.get_difficulty_display }}{% endif %}
-                                {% if recipe.prep_time %} · Prep: {{ recipe.prep_time }} min{% endif %}
+                                · {{ recipe.total_time }} min · {{ recipe.servings }} serving{{ recipe.servings|pluralize }}
                             </p>
+                            {% if recipe.category %}<p class="small text-muted mb-2">{{ recipe.category.name }}</p>{% endif %}
                             {% if recipe.description %}
                                 <p class="mb-0">{{ recipe.description|truncatewords:20 }}</p>
                             {% endif %}
@@ -73,16 +84,48 @@
                 {% endfor %}
             </div>
         </section>
-    {% else %}
-        <section class="dashboard-hero guest-hero text-center" aria-labelledby="guest-welcome-heading">
-            <span class="dashboard-eyebrow">RECIPES & MEAL PLANNING</span>
-            <h1 id="guest-welcome-heading" class="display-5 fw-bold mt-2">Welcome to Ctrl + Alt + Eat!</h1>
-            <p class="lead mx-auto guest-intro">Keep your favorite recipes organized, discover new ideas, and make mealtime easier.</p>
-            <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
-                <a href="{% url 'signup' %}" class="btn btn-primary btn-lg">Get Started</a>
-                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">Log In</a>
+
+
+{% else %}
+    <section
+        class="dashboard-hero guest-hero guest-background text-center"
+        aria-labelledby="guest-welcome-heading"
+    >
+        <div class="guest-welcome-panel">
+
+            <span class="dashboard-eyebrow">
+                RECIPES & MEAL PLANNING
+            </span>
+
+            <h1 id="guest-welcome-heading"
+                class="display-5 fw-bold mt-2">
+                Welcome to Ctrl + Alt + Eat!
+            </h1>
+
+            <p class="lead mx-auto guest-intro">
+                Keep your favorite recipes organized,
+                discover new ideas, and make mealtime easier.
+            </p>
+
+            <div class="d-flex justify-content-center
+                        flex-wrap gap-2 mt-4">
+
+                <a href="{% url 'signup' %}"
+                   class="btn btn-primary btn-lg">
+                    Get Started
+                </a>
+
+                <a href="{% url 'login' %}"
+                   class="btn btn-outline-primary btn-lg">
+                    Log In
+                </a>
+
             </div>
-        </section>
-    {% endif %}
+
+        </div>
+    </section>
+{% endif %}
+
+
 </div>
 {% endblock content %}

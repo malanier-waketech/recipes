@@ -1,17 +1,112 @@
+
 {% extends "base.html" %}
+{% load static %}
 {% load crispy_forms_tags %}
 
-
-{% block title %}Sign Up{% endblock title %}
+{% block title %}Sign Up | Ctrl + Alt + Eat{% endblock title %}
 
 {% block content %}
-    <h2>Sign Up</h2>
-    <form method="post">
-        {% csrf_token %}
-        {{ form|crispy }}
-        <button class="btn btn-success ms-2" type="submit">Sign Up</button>  
-    </form>
-    {% if form.errors %}    
-        <p style="color: red;">Please correct the errors below.</p>
-    {% endif %}
-{% endblock content %}  
+
+<section class="register-page">
+
+    <div class="register-layout">
+
+        <!-- Left Side: Welcome Section -->
+        <div class="register-welcome">
+
+           <img
+            src="{% static 'images/signup_food.png' %}"
+            alt="Recipe notebook with roasted vegetables and herbs"
+            class="register-food-image"
+            >
+
+            <span class="register-eyebrow">
+                A LITTLE INSPIRATION. A LOT OF FLAVOR.
+            </span>
+
+            <h1>
+                Good food.<br>
+                Great memories.
+            </h1>
+
+            <p class="register-description">
+                Your next favorite recipe starts here.
+                Create your own collection of delicious recipes
+                and make every meal something special.
+            </p>
+
+            <ul class="register-features">
+                <li>
+                    <span>&#10003;</span>
+                    Build your personal cookbook
+                </li>
+                <li>
+                    <span>&#10003;</span>
+                    Save your favorite recipes
+                </li>
+                <li>
+                    <span>&#10003;</span>
+                    Discover something delicious
+                </li>
+                <li>
+                    <span>&#10003;</span>
+                    Keep your recipes organized
+                </li>
+            </ul>
+
+            <div class="register-quote">
+                "Life is what you bake it."
+            </div>
+
+        </div>
+
+        <!-- Right Side: Registration Form -->
+        <div class="register-card">
+
+            <span class="register-eyebrow">
+                LET'S GET COOKING
+            </span>
+
+            <h2>Join the kitchen</h2>
+
+            <p class="register-subtitle">
+                Create your free account to get started.
+            </p>
+
+            {% if form.errors %}
+                <div class="alert alert-danger" role="alert">
+                    Please correct the errors below.
+                </div>
+            {% endif %}
+
+            <form method="post">
+
+                {% csrf_token %}
+                {{ form|crispy }}
+
+                <button
+                    class="btn register-button w-100"
+                    type="submit"
+                >
+                    Create My Account
+                </button>
+
+            </form>
+
+            <div class="register-footer">
+
+                Already a member?
+
+                <a href="{% url 'login' %}">
+                    Log In
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock content %}

@@ -6,6 +6,7 @@ from .views import (
     RecipeDetailView,
     RecipeListView,
     RecipeUpdateView,
+    ingredient_create,
     recipe_api_import,
     recipe_api_search,
 )
@@ -18,4 +19,5 @@ urlpatterns = [
     path("", RecipeListView.as_view(), name="recipe_list"),
     path("find/", recipe_api_search, name="recipe_api_search"),
     path("import/<str:meal_id>/", recipe_api_import, name="recipe_api_import"),
+    path("ingredients/add/",ingredient_create,name="ingredient_create",),
 ]

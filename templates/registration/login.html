@@ -1,17 +1,137 @@
+
 {% extends "base.html" %}
+{% load static %}
 {% load crispy_forms_tags %}
 
-{% block title %}Login{% endblock title %}
+{% block title %}Log In | Ctrl + Alt + Eat{% endblock title %}
 
 {% block content %}
-<h2>Login</h2>
-<form method="post">
-    {% csrf_token %}
-    {{ form|crispy }}
-    <button class="btn btn-success ms-2" type="submit">Login</button>
-</form>
-{% if form.errors %}
-    <p style="color: red;">Invalid username or password. Please try again.</p>
-{% endif %}
-<p><a href="{% url 'password_reset' %}">Forgot your password?</a></p>
+
+<section class="register-page login-page">
+
+    <div class="register-layout login-layout">
+
+        <!-- Left Side: Welcome Section -->
+        <div class="register-welcome login-welcome">
+
+            <img
+                src="{% static 'images/login_food.png' %}"
+                alt="Delicious Mediterranean vegetable bowl"
+                class="register-food-image"
+            >
+
+            <span class="register-eyebrow">
+                SOMETHING DELICIOUS AWAITS
+            </span>
+
+            <h1>
+                Welcome back,<br>
+                chef!
+            </h1>
+
+            <p class="register-description">
+                Every great meal begins with a little inspiration.
+                Pick up right where you left off and discover
+                what delicious possibilities await.
+            </p>
+
+            <ul class="register-features">
+
+                <li>
+                    <span>&#10003;</span>
+                    Revisit your favorite recipes
+                </li>
+
+                <li>
+                    <span>&#10003;</span>
+                    Explore your personal cookbook
+                </li>
+
+                <li>
+                    <span>&#10003;</span>
+                    Discover new recipe ideas
+                </li>
+
+                <li>
+                    <span>&#10003;</span>
+                    Create something delicious
+                </li>
+
+            </ul>
+
+            <div class="register-quote">
+                "Happiness is homemade."
+            </div>
+
+        </div>
+
+        <!-- Right Side: Login Form -->
+        <div class="register-card login-card">
+
+            <span class="register-eyebrow">
+                BACK TO THE KITCHEN
+            </span>
+
+            <h2>Log In</h2>
+
+            <p class="register-subtitle">
+                Your cookbook is waiting for you.
+            </p>
+
+            <!-- Login Error Message -->
+            {% if form.errors %}
+                <div class="alert alert-danger" role="alert">
+                    Unable to log in. Please check your
+                    username and password and try again.
+                </div>
+            {% endif %}
+
+            <!-- Login Form -->
+            <form method="post">
+
+                {% csrf_token %}
+
+                {{ form|crispy }}
+
+                {% if next %}
+                    <input type="hidden"
+                           name="next"
+                           value="{{ next }}">
+                {% endif %}
+
+                <!-- Forgot Password -->
+                <div class="login-forgot-password">
+                    <a href="{% url 'password_reset' %}">
+                        Forgot your password?
+                    </a>
+                </div>
+
+                <!-- Login Button -->
+                <button
+                    class="btn register-button w-100"
+                    type="submit"
+                >
+                    Let's Get Cooking
+                </button>
+
+            </form>
+
+            <!-- New Account Section -->
+            <div class="register-footer login-footer">
+
+                <p>New to the kitchen?</p>
+
+                <a href="{% url 'signup' %}"
+                   class="btn login-signup-button w-100">
+                    Create an Account
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
 {% endblock content %}

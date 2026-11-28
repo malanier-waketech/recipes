@@ -101,6 +101,7 @@ class RecipeAdmin(admin.ModelAdmin):
                 "fields": (
                     "title",
                     "description",
+                    "image",
                     "instructions",
                 )
             },

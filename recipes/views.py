@@ -1,17 +1,20 @@
+from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
+from django.db.models import BooleanField, Case, Count, F, Q, Value, When
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
-from django.views import View
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, FormView, ListView
 from django.views.generic.detail import SingleObjectMixin
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
+from django.http import JsonResponse
+from django.db import IntegrityError
 
 from .forms import CommentForm, RecipeIngredientFormSet
-from .models import Category, Ingredient, Recipe, RecipeIngredient
+from .models import Category, Comment, Ingredient, Recipe, RecipeIngredient
 from .services.themealdb import (
     MealDBError,
     extract_ingredients,
@@ -20,6 +23,17 @@ from .services.themealdb import (
 )
 
 # Create your views here.
+
+
+class RecipeCommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ("comment",)
+        widgets = {
+            "comment": forms.Textarea(
+                attrs={"class": "form-control", "rows": 3, "maxlength": 140}
+            )
+        }
 
 
 class CommentPost(SingleObjectMixin, FormView):
@@ -54,37 +68,175 @@ class CommentGet(DetailView):
 
 
 class RecipeListView(LoginRequiredMixin, ListView):
+    """Browse and filter the current user's cookbook."""
+
     model = Recipe
     template_name = "recipe_list.html"
+    context_object_name = "recipe_list"
+
+    def get_queryset(self):
+        params = self.request.GET
+        recipes = Recipe.objects.filter(owner_id=self.request.user)
+        query = params.get("q", "").strip()
+        category = params.get("category", "")
+        difficulty = params.get("difficulty", "")
+        if query:
+            recipes = recipes.filter(
+                Q(title__icontains=query)
+                | Q(description__icontains=query)
+                | Q(ingredients__name__icontains=query)
+                | Q(category__name__icontains=query)
+            ).distinct()
+        if category.isascii() and category.isdecimal() and len(category) <= 18:
+            recipes = recipes.filter(
+                category__pk=int(category), category__owner_id=self.request.user
+            )
+        if difficulty in dict(Recipe.DIFFICULTY_CHOICES):
+            recipes = recipes.filter(difficulty=difficulty)
+        if params.get("favorites") == "1":
+            recipes = recipes.filter(is_favorite=True)
+        ordering = {
+            "newest": ("-created_at", "-pk"),
+            "oldest": ("created_at", "pk"),
+            "title": ("title", "pk"),
+            "quickest": ("duration", "pk"),
+        }
+        return (
+            recipes.select_related("category")
+            .prefetch_related("comment_set__owner_id")
+            .annotate(
+                duration=F("prep_time") + F("cook_time"),
+                comment_count=Count("comment", distinct=True),
+            )
+            .order_by(*ordering.get(params.get("sort"), ordering["newest"]))
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        params = self.request.GET
+        context.update(
+            categories=Category.objects.filter(owner_id=self.request.user).order_by(
+                "name"
+            ),
+            difficulties=Recipe.DIFFICULTY_CHOICES,
+            q=params.get("q", ""),
+            selected_category=params.get("category", ""),
+            selected_difficulty=params.get("difficulty", ""),
+            selected_sort=params.get("sort", "newest"),
+            favorites_only=params.get("favorites") == "1",
+            result_count=self.object_list.count(),
+            total_count=Recipe.objects.filter(owner_id=self.request.user).count(),
+        )
+        return context
 
 
-class RecipeDetailView(LoginRequiredMixin, View):
-    def get(self, request, *args, **kwargs):
-        view = CommentGet.as_view()
-        return view(request, *args, **kwargs)
+class RecipeDetailView(LoginRequiredMixin, DetailView):
+    model = Recipe
+    template_name = "recipe_detail.html"
+
+    def get_queryset(self):
+        return (
+            Recipe.objects.filter(owner_id=self.request.user)
+            .select_related("category", "owner_id")
+            .prefetch_related("recipe_ingredients__ingredient", "comment_set__owner_id")
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.setdefault("comment_form", RecipeCommentForm())
+        context["steps"] = [
+            line.strip()
+            for line in self.object.instructions.splitlines()
+            if line.strip()
+        ]
+        return context
 
     def post(self, request, *args, **kwargs):
-        view = CommentPost.as_view()
-        return view(request, *args, **kwargs)
+        self.object = self.get_object()
+        if request.POST.get("action") == "favorite":
+            Recipe.objects.filter(pk=self.object.pk, owner_id=request.user).update(
+                is_favorite=Case(
+                    When(is_favorite=True, then=Value(False)),
+                    default=Value(True),
+                    output_field=BooleanField(),
+                )
+            )
+            return redirect(self.object.get_absolute_url())
+        if request.POST.get("action") == "comment":
+            form = RecipeCommentForm(request.POST)
+            if form.is_valid():
+                comment = form.save(commit=False)
+                comment.recipe = self.object
+                comment.owner_id = request.user
+                comment.save()
+                return redirect(self.object.get_absolute_url() + "#comments")
+            return self.render_to_response(self.get_context_data(comment_form=form))
+        from django.http import HttpResponseBadRequest
+
+        return HttpResponseBadRequest("Unknown action")
 
 
 class RecipeUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    """Allow users to edit recipes and their associated ingredients."""
+
     model = Recipe
+    template_name = "recipe_edit.html"
+
     fields = (
         "title",
         "description",
+        "image",
         "instructions",
         "prep_time",
         "cook_time",
         "servings",
         "difficulty",
         "category",
+        "is_favorite",
     )
-    template_name = "recipe_edit.html"
 
     def test_func(self):
         obj = self.get_object()
         return obj.owner_id == self.request.user
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        if "ingredient_formset" not in context:
+            context["ingredient_formset"] = RecipeIngredientFormSet(
+                self.request.POST if self.request.method == "POST" else None,
+                instance=self.object,
+            )
+
+        return context
+
+    def form_valid(self, form):
+        ingredient_formset = RecipeIngredientFormSet(
+            self.request.POST,
+            instance=self.object,
+        )
+
+        if not ingredient_formset.is_valid():
+            return self.render_to_response(
+                self.get_context_data(
+                    form=form,
+                    ingredient_formset=ingredient_formset,
+                )
+            )
+
+        with transaction.atomic():
+            self.object = form.save()
+
+            ingredient_formset.instance = self.object
+            ingredient_formset.save()
+
+        return redirect(self.get_success_url())
+
+    def get_success_url(self):
+        return reverse_lazy(
+            "recipe_detail",
+            kwargs={"pk": self.object.pk},
+        )
 
 
 class RecipeDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
@@ -104,6 +256,7 @@ class RecipeCreateView(LoginRequiredMixin, CreateView):
     fields = (
         "title",
         "description",
+        "image",
         "instructions",
         "prep_time",
         "cook_time",
@@ -241,3 +394,55 @@ def recipe_api_import(request, meal_id):
     )
 
     return redirect(recipe.get_absolute_url())
+
+
+@login_required
+@require_POST
+def ingredient_create(request):
+    """Allow authenticated users to add ingredients."""
+
+    name = " ".join(request.POST.get("name", "").split())
+
+    if not name:
+        return JsonResponse(
+            {"error": "Ingredient name is required."},
+            status=400,
+        )
+
+    if len(name) > 150:
+        return JsonResponse(
+            {"error": "Ingredient name cannot exceed 150 characters."},
+            status=400,
+        )
+
+    existing = Ingredient.objects.filter(
+        name__iexact=name
+    ).first()
+
+    if existing:
+        return JsonResponse(
+            {
+                "id": existing.pk,
+                "name": existing.name,
+                "created": False,
+            }
+        )
+
+    try:
+        ingredient, created = Ingredient.objects.get_or_create(
+            name=name.title()
+        )
+    except IntegrityError:
+        return JsonResponse(
+            {"error": "Unable to add ingredient. Please try again."},
+            status=409,
+        )
+
+    return JsonResponse(
+        {
+            "id": ingredient.pk,
+            "name": ingredient.name,
+            "created": created,
+        },
+        status=201 if created else 200,
+    )

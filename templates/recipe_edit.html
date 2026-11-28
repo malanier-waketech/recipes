@@ -1,11 +1,158 @@
+
 {% extends "base.html" %}
 {% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}Edit Recipe{% endblock title %}
 
 {% block content %}
-<h1>Edit</h1>
-<form action="" method="post">
-    {% csrf_token %}
-    {{ form|crispy }}
-    <button class = "btn btn-info ms-2" type="submit">Update</button>
-</form>
+
+<div class="container py-4">
+
+    <h1 class="mb-2">Edit Recipe</h1>
+
+    <p class="text-muted mb-4">
+        Update your recipe details, photo, and ingredients.
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <!-- Recipe Information -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header">
+                <h5 class="mb-0">Recipe Information</h5>
+            </div>
+
+            <div class="card-body">
+
+                <!-- Current Recipe Photo -->
+                {% if object.display_image_url %}
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-bold">
+                            Current Recipe Photo
+                        </label>
+
+                        <div>
+                            <img
+                                src="{{ object.display_image_url }}"
+                                alt="{{ object.title }}"
+                                class="recipe-edit-preview"
+                            >
+                        </div>
+
+                        <small class="text-muted">
+                            Upload a new photo to replace the current photo.
+                        </small>
+
+                    </div>
+
+                {% endif %}
+
+                {{ form|crispy }}
+
+            </div>
+
+        </div>
+
+        <!-- Recipe Ingredients -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header">
+                <h5 class="mb-0">Recipe Ingredients</h5>
+            </div>
+
+            <div class="card-body">
+
+                <p class="text-muted">
+                    Update existing ingredients, add new ingredients,
+                    or select Delete to remove an ingredient.
+                </p>
+
+                {{ ingredient_formset.management_form }}
+                {{ ingredient_formset.non_form_errors }}
+
+                {% for ingredient_form in ingredient_formset %}
+
+                    <div class="ingredient-row border rounded p-3 mb-3">
+
+                        {{ ingredient_form.non_field_errors }}
+
+                        {% for hidden in ingredient_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        <div class="row g-3 align-items-start">
+
+                            <!-- Ingredient -->
+                            <div class="col-12 col-md-5">
+                                {{ ingredient_form.ingredient|as_crispy_field }}
+
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-primary btn-sm mt-2"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#ingredientModal"
+                                    data-select-id="{{ ingredient_form.ingredient.id_for_label }}"
+                                >
+                                    + New Ingredient
+                                </button>
+                            </div>
+
+                            <!-- Quantity -->
+                            <div class="col-6 col-md-2">
+                                {{ ingredient_form.quantity|as_crispy_field }}
+                            </div>
+
+                            <!-- Unit -->
+                            <div class="col-6 col-md-3">
+                                {{ ingredient_form.unit|as_crispy_field }}
+                            </div>
+
+                            <!-- Delete Ingredient -->
+                            <div class="col-12 col-md-2">
+
+                                {% if ingredient_formset.can_delete %}
+                                    {{ ingredient_form.DELETE|as_crispy_field }}
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-between">
+
+            <a href="{% url 'recipe_detail' object.pk %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-success">
+                Save Changes
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Ingredient modal: outside the recipe form -->
+{% include "includes/ingredient_modal.html" %}
+<script src="{% static 'js/ingredient_modal.js' %}" defer></script>
+
 {% endblock content %}
+

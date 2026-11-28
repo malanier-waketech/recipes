@@ -77,6 +77,12 @@
 
                     {% if user.is_authenticated %}
 
+                    <!-- My Cookbook -->
+                    <li class="nav-item">
+                        <a class="nav-link"
+                        href="{% url 'recipe_list' %}"> My Cookbook</a>
+                    </li>
+
                     <!-- New Recipe -->
                     <li class="nav-item">
                         <a

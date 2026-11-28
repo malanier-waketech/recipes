@@ -1,0 +1,85 @@
+
+<div class="modal fade"
+     id="ingredientModal"
+     tabindex="-1"
+     aria-labelledby="ingredientModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="ingredientModalLabel">
+                    Add New Ingredient
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <form id="newIngredientForm"
+                      action="{% url 'ingredient_create' %}"
+                      method="post">
+
+                    {% csrf_token %}
+
+                    <label for="ingredientName"
+                           class="form-label">
+                        Ingredient Name
+                    </label>
+
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="ingredientName"
+                        name="name"
+                        placeholder="Enter ingredient name"
+                        maxlength="150"
+                        required
+                    >
+
+                    <div class="form-text">
+                        The ingredient will be available for future recipes.
+                    </div>
+
+                    <div id="ingredientError"
+                         class="text-danger mt-2"
+                         role="alert">
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    form="newIngredientForm"
+                    class="btn btn-success">
+                    Add Ingredient
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

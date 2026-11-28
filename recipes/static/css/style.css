@@ -104,3 +104,1228 @@ main {
     .dashboard-hero { padding: 1.5rem; }
     .guest-hero { padding-top: 3rem; padding-bottom: 3rem; }
 }
+
+/* Dashboard recipe images */
+.dashboard-recipe-image, .dashboard-recipe-placeholder {
+    width: 100%;
+    height: 180px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+.dashboard-recipe-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef4f8;
+}
+/* My Cookbook  */
+.cookbook-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.cookbook-image { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #eef5ff; }
+.cookbook-placeholder { display: grid; place-items: center; font-size: 3rem; }
+.cookbook-card-body { padding: 1.25rem; display: flex; flex-direction: column; flex: 1; overflow-wrap: anywhere; }
+.cookbook-category { color: #276a43; background: #edf7ee; border-radius: 20px; padding: .3rem .7rem; font-size: .8rem; font-weight: 600; }
+.cookbook-card h2 a { color: #1769d1; }
+.cookbook-card h2 a:hover { text-decoration: underline !important; }
+.cookbook-card summary { cursor: pointer; color: #425269; }
+
+
+/* ==========================================
+   Guest Home Page Background
+   ========================================== */
+
+.dashboard-hero.guest-hero.guest-background {
+    background-image: url("../images/home_background.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #eef2e8;
+
+    min-height: 80vh;
+    width: 100%;
+    padding: 40px 20px;
+    border-radius: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Guest Welcome Panel */
+.guest-welcome-panel {
+    width: 100%;
+    max-width: 700px;
+    padding: 45px 35px;
+
+    background-color: rgba(255, 255, 255, 0.85);
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+}
+
+.guest-welcome-panel h1 {
+    color: #18334d;
+}
+
+.guest-welcome-panel .guest-intro {
+    color: #475569;
+    max-width: 550px;
+    line-height: 1.7;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .dashboard-hero.guest-hero.guest-background {
+        min-height: 75vh;
+        padding: 20px 15px;
+    }
+
+    .guest-welcome-panel {
+        padding: 30px 20px;
+    }
+}
+
+
+/* Recipe photo upload and edit preview */
+.recipe-edit-preview {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    height: 225px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid #dee2e6;
+    margin-bottom: 10px;
+}
+input[type="file"] { cursor: pointer; }
+
+/* ==========================================
+   Recipe Ingredient Forms
+   ========================================== */
+
+.ingredient-row {
+    background-color: #f8fafc;
+    border: 1px solid #e0e5eb !important;
+    border-radius: 10px !important;
+    transition: background-color 0.2s ease;
+}
+
+.ingredient-row:hover {
+    background-color: #eef5ff;
+}
+
+.ingredient-row .form-label {
+    font-weight: 600;
+    color: #243044;
+}
+
+.ingredient-row .form-control,
+.ingredient-row .form-select {
+    width: 100%;
+    min-height: 40px;
+    border-radius: 6px;
+}
+
+.ingredient-row .mb-3 {
+    margin-bottom: 0 !important;
+}
+
+.ingredient-row .form-check {
+    margin-top: 25px;
+}
+
+@media (max-width: 767.98px) {
+    .ingredient-row .form-check {
+        margin-top: 0;
+    }
+}
+
+
+/* ==========================================
+   Registration Page - Cookbook Inspired
+   ========================================== */
+
+.register-page {
+    background: linear-gradient(
+        135deg,
+        #e8eee3 0%,
+        #f7f5ed 50%,
+        #dce7d7 100%
+    );
+    border-radius: 24px;
+    min-height: 85vh;
+    padding: 50px 35px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Two Column Layout */
+.register-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 60px;
+    width: 100%;
+    max-width: 1100px;
+}
+
+/* Welcome Section */
+.register-welcome {
+    padding: 30px;
+}
+
+/* Application Logo */
+.register-logo {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    margin-bottom: 30px;
+}
+
+/* Small Section Heading */
+.register-eyebrow {
+    display: block;
+    color: #527653;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+/* Main Welcome Heading */
+.register-welcome h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.5rem, 4vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: #294c38;
+    margin-bottom: 25px;
+}
+
+/* Welcome Description */
+.register-description {
+    color: #596958;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+/* Application Features */
+.register-features {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 35px;
+}
+
+.register-features li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #38634a;
+    font-size: 1rem;
+    margin-bottom: 15px;
+}
+
+.register-features li span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    background-color: #d4e3cf;
+    color: #38634a;
+    border-radius: 50%;
+    font-weight: bold;
+}
+
+/* Decorative Quote */
+.register-quote {
+    border-left: 4px solid #8ca783;
+    padding: 12px 20px;
+    font-family: Georgia, serif;
+    font-size: 1.3rem;
+    font-style: italic;
+    color: #527653;
+}
+
+/* Registration Form Card */
+.register-card {
+    background-color: #ffffff;
+    border: 1px solid #e0e6dc;
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 15px 45px rgba(41, 76, 56, 0.10);
+}
+
+.register-card h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #294c38;
+    margin-bottom: 10px;
+}
+
+.register-subtitle {
+    color: #71806e;
+    font-size: 0.95rem;
+    margin-bottom: 30px;
+}
+
+/* Form Labels */
+.register-card .form-label {
+    color: #344b38;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* Form Fields */
+.register-card .form-control {
+    background-color: #fafbf8;
+    border: 1px solid #d6dfd2;
+    border-radius: 10px;
+    padding: 12px 15px;
+}
+
+.register-card .form-control:focus {
+    background-color: #ffffff;
+    border-color: #74936c;
+    box-shadow: 0 0 0 4px rgba(116, 147, 108, 0.15);
+}
+
+/* Password Requirements */
+.register-card .form-text {
+    font-size: 0.78rem;
+    color: #71806e;
+    line-height: 1.5;
+}
+
+/* Registration Button */
+.register-button {
+    background-color: #38634a;
+    border: 1px solid #38634a;
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 15px;
+    transition: background-color 0.2s ease;
+}
+
+.register-button:hover,
+.register-button:focus-visible {
+    background-color: #294c38;
+    border-color: #294c38;
+    color: #ffffff;
+}
+
+/* Existing Account Link */
+.register-footer {
+    text-align: center;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e5eae1;
+    color: #71806e;
+    font-size: 0.9rem;
+}
+
+.register-footer a {
+    color: #38634a;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.register-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Tablet and Mobile Responsiveness */
+@media (max-width: 992px) {
+    .register-layout {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        max-width: 600px;
+    }
+
+    .register-welcome {
+        text-align: center;
+        padding: 15px;
+    }
+
+    .register-logo {
+        margin: 0 auto 25px;
+        max-width: 220px;
+    }
+
+    .register-features {
+        display: inline-block;
+        text-align: left;
+    }
+
+    .register-quote {
+        border-left: none;
+    }
+}
+
+@media (max-width: 576px) {
+    .register-page {
+        padding: 20px 12px;
+        border-radius: 16px;
+    }
+
+    .register-card {
+        padding: 25px 20px;
+    }
+
+    .register-card h2 {
+        font-size: 1.8rem;
+    }
+
+    .register-welcome h1 {
+        font-size: 2.5rem;
+    }
+}
+
+
+/* ==========================================
+   Login Page - Cookbook Inspired
+   ========================================== */
+
+.login-page {
+    background: linear-gradient(
+        145deg,
+        #dce7d7 0%,
+        #f7f5ed 55%,
+        #e8eee3 100%
+    );
+}
+
+/* Login Layout */
+.login-layout {
+    max-width: 1100px;
+}
+
+/* Login Form Card */
+.login-card {
+    width: 100%;
+    max-width: 480px;
+    justify-self: center;
+    padding: 45px;
+}
+
+/* Login Heading */
+.login-card h2 {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+}
+
+/* Login Form Spacing */
+.login-card .mb-3 {
+    margin-bottom: 1.5rem !important;
+}
+
+/* Forgot Password Link */
+.login-forgot-password {
+    text-align: right;
+    margin-top: 5px;
+    margin-bottom: 15px;
+}
+
+.login-forgot-password a {
+    color: #527653;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-forgot-password a:hover {
+    color: #294c38;
+    text-decoration: underline;
+}
+
+/* New Account Section */
+.login-footer {
+    margin-top: 30px;
+    padding-top: 25px;
+}
+
+.login-footer p {
+    margin-bottom: 15px;
+    color: #71806e;
+}
+
+/* Create Account Button */
+.login-signup-button {
+    display: block;
+    background-color: transparent;
+    color: #38634a;
+    border: 1px solid #38634a;
+    border-radius: 10px;
+    padding: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.login-signup-button:hover,
+.login-signup-button:focus-visible {
+    background-color: #e8eee3;
+    color: #294c38;
+    border-color: #294c38;
+    text-decoration: none;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 992px) {
+
+    .login-card {
+        max-width: 600px;
+    }
+
+    .login-layout {
+        gap: 25px;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .login-card {
+        padding: 25px 20px;
+    }
+
+    .login-card h2 {
+        font-size: 2rem;
+    }
+
+    .login-welcome h1 {
+        font-size: 2.5rem;
+    }
+}
+/* ==========================================
+   Login and Sign Up Food Photography
+   ========================================== */
+
+.register-food-image {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    height: 240px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 25px rgba(41, 76, 56, 0.15);
+    border: 4px solid rgba(255, 255, 255, 0.75);
+    transition: transform 0.3s ease;
+}
+
+.register-food-image:hover {
+    transform: translateY(-4px);
+}
+
+/* Tablet Responsiveness */
+@media (max-width: 992px) {
+    .register-food-image {
+        margin: 0 auto 25px;
+        max-width: 450px;
+        height: 220px;
+    }
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 576px) {
+    .register-food-image {
+        height: 180px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+    }
+}
+
+
+/* ==========================================
+   Ctrl + Alt + Eat - Application Color Theme
+   ========================================== */
+
+:root {
+    --theme-primary: #38634a;
+    --theme-primary-dark: #294c38;
+    --theme-accent: #8ca783;
+    --theme-sage: #e8eee3;
+    --theme-cream: #f7f5ed;
+    --theme-white: #ffffff;
+    --theme-text: #344b38;
+    --theme-muted: #596958;
+    --theme-border: #d6dfd2;
+    --theme-shadow: rgba(41, 76, 56, 0.10);
+}
+
+/* ==========================================
+   General Application Styling
+   ========================================== */
+
+body {
+    background-color: var(--theme-cream);
+    color: var(--theme-text);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--theme-primary-dark);
+}
+
+a {
+    color: var(--theme-primary);
+}
+
+a:hover {
+    color: var(--theme-primary-dark);
+}
+
+.text-muted {
+    color: var(--theme-muted) !important;
+}
+
+/* ==========================================
+   Navigation Bar
+   ========================================== */
+
+.navbar {
+    background-color: var(--theme-white) !important;
+    border-bottom: 1px solid var(--theme-border);
+}
+
+.navbar-brand {
+    color: var(--theme-primary-dark);
+}
+
+.navbar .nav-link {
+    color: var(--theme-text);
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus-visible,
+.navbar .nav-link.active {
+    color: var(--theme-primary);
+}
+
+.dropdown-menu {
+    background-color: var(--theme-white);
+    border-color: var(--theme-border);
+    border-radius: 12px;
+    box-shadow: 0 5px 20px var(--theme-shadow);
+}
+
+.dropdown-item {
+    color: var(--theme-text);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--theme-sage);
+    color: var(--theme-primary-dark);
+}
+
+/* ==========================================
+   Application Buttons
+   ========================================== */
+
+.btn-primary,
+.btn-success {
+    background-color: var(--theme-primary);
+    border-color: var(--theme-primary);
+    color: var(--theme-white);
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible,
+.btn-success:hover,
+.btn-success:focus-visible {
+    background-color: var(--theme-primary-dark);
+    border-color: var(--theme-primary-dark);
+    color: var(--theme-white);
+}
+
+.btn-outline-primary,
+.btn-outline-success {
+    color: var(--theme-primary);
+    border-color: var(--theme-primary);
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-success:hover {
+    background-color: var(--theme-primary);
+    border-color: var(--theme-primary);
+    color: var(--theme-white);
+}
+
+/* ==========================================
+   Authenticated Home Page
+   ========================================== */
+
+.dashboard-hero {
+    background: linear-gradient(
+        135deg,
+        #e8eee3 0%,
+        #f7f5ed 55%,
+        #dce7d7 100%
+    );
+
+    border: 1px solid var(--theme-border);
+    border-radius: 20px;
+}
+
+.dashboard-hero h1,
+.dashboard-hero h2 {
+    color: var(--theme-primary-dark);
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.dashboard-eyebrow {
+    color: var(--theme-primary);
+    letter-spacing: 1.5px;
+}
+
+.dashboard-hero .lead {
+    color: var(--theme-muted);
+}
+
+/* ==========================================
+   Dashboard Cards
+   ========================================== */
+
+.dashboard-card {
+    background-color: var(--theme-white);
+    border: 1px solid var(--theme-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 15px var(--theme-shadow);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px var(--theme-shadow);
+}
+
+.stat-card {
+    background-color: var(--theme-white);
+}
+
+.stat-label {
+    color: var(--theme-muted);
+}
+
+.stat-value {
+    color: var(--theme-primary);
+}
+
+.recipe-preview-icon,
+.dashboard-recipe-placeholder {
+    background-color: var(--theme-sage);
+    color: var(--theme-primary);
+}
+
+/* ==========================================
+   Recently Added Recipes
+   ========================================== */
+
+.recipe-preview h3 a {
+    color: var(--theme-primary-dark);
+}
+
+.recipe-preview h3 a:hover {
+    color: var(--theme-primary);
+}
+
+.dashboard-recipe-image,
+.dashboard-recipe-placeholder {
+    border-radius: 12px;
+}
+
+.empty-recipes {
+    background-color: var(--theme-sage);
+    border-radius: 16px;
+    color: var(--theme-muted);
+}
+
+/* ==========================================
+   Unauthenticated Home Page
+   ========================================== */
+
+.dashboard-hero.guest-hero.guest-background {
+    background-color: var(--theme-sage);
+    border-color: var(--theme-border);
+}
+
+/* Preserve the existing background image */
+
+.guest-welcome-panel {
+    background-color: rgba(247, 245, 237, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 24px;
+    box-shadow: 0 15px 45px var(--theme-shadow);
+}
+
+.guest-welcome-panel h1 {
+    color: var(--theme-primary-dark);
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.guest-welcome-panel .guest-intro {
+    color: var(--theme-muted);
+}
+
+/* ==========================================
+   My Cookbook
+   ========================================== */
+
+.cookbook-card {
+    background-color: var(--theme-white);
+    border: 1px solid var(--theme-border);
+    border-radius: 16px;
+}
+
+.cookbook-image,
+.cookbook-placeholder {
+    background-color: var(--theme-sage);
+}
+
+.cookbook-category {
+    color: var(--theme-primary);
+    background-color: var(--theme-sage);
+}
+
+.cookbook-card h2 a {
+    color: var(--theme-primary-dark);
+}
+
+.cookbook-card h2 a:hover {
+    color: var(--theme-primary);
+}
+
+.cookbook-card summary {
+    color: var(--theme-muted);
+}
+
+/* ==========================================
+   Form Fields
+   ========================================== */
+
+.form-control,
+.form-select {
+    border-color: var(--theme-border);
+    border-radius: 10px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--theme-accent);
+    box-shadow: 0 0 0 4px rgba(140, 167, 131, 0.20);
+}
+
+.form-check-input:checked {
+    background-color: var(--theme-primary);
+    border-color: var(--theme-primary);
+}
+
+/* ==========================================
+   General Cards and Dividers
+   ========================================== */
+
+.card {
+    border-color: var(--theme-border);
+}
+
+.card-header {
+    background-color: var(--theme-sage);
+    color: var(--theme-primary-dark);
+    border-bottom-color: var(--theme-border);
+}
+
+hr {
+    border-color: var(--theme-accent);
+}
+
+
+/* ==========================================
+   Password Change Page
+   ========================================== */
+
+.password-page {
+    background: linear-gradient(
+        135deg,
+        #e8eee3 0%,
+        #f7f5ed 55%,
+        #dce7d7 100%
+    );
+
+    border-radius: 24px;
+    min-height: 80vh;
+    padding: 40px 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Password Form Card */
+.password-card {
+    width: 100%;
+    max-width: 600px;
+    padding: 40px;
+
+    background-color: var(--theme-white, #ffffff);
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 24px;
+
+    box-shadow: 0 15px 45px rgba(41, 76, 56, 0.10);
+}
+
+/* Security Icon */
+.password-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 20px;
+
+    background-color: var(--theme-sage, #e8eee3);
+    color: var(--theme-primary, #38634a);
+    border-radius: 50%;
+}
+
+/* Page Heading */
+.password-header h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--theme-primary-dark, #294c38);
+    margin-bottom: 12px;
+}
+
+/* Subtitle */
+.password-subtitle {
+    color: var(--theme-muted, #596958);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+/* Password Instructions */
+.password-instructions {
+    color: var(--theme-muted, #596958);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin: 20px 0 25px;
+}
+
+/* Form Labels */
+.password-card .form-label {
+    color: var(--theme-text, #344b38);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* Password Fields */
+.password-card .form-control {
+    background-color: #fafbf8;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 10px;
+    padding: 12px 15px;
+}
+
+.password-card .form-control:focus {
+    background-color: #ffffff;
+    border-color: var(--theme-accent, #8ca783);
+    box-shadow: 0 0 0 4px rgba(140, 167, 131, 0.15);
+}
+
+/* Password Requirements */
+.password-card .form-text {
+    color: var(--theme-muted, #596958);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.password-card .form-text ul {
+    padding-left: 20px;
+    margin-top: 10px;
+}
+
+.password-card .form-text li {
+    margin-bottom: 5px;
+}
+
+/* Security Footer */
+.password-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: 25px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--theme-border, #d6dfd2);
+    color: var(--theme-muted, #596958);
+    font-size: 0.8rem;
+}
+
+.password-footer svg {
+    color: var(--theme-primary, #38634a);
+    flex-shrink: 0;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 576px) {
+
+    .password-page {
+        padding: 20px 12px;
+        border-radius: 16px;
+    }
+
+    .password-card {
+        padding: 25px 20px;
+    }
+
+    .password-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .password-icon {
+        width: 60px;
+        height: 60px;
+    }
+}
+
+
+/* ==========================================
+   Forgot Password Page
+   ========================================== */
+
+.password-reset-page {
+    min-height: 80vh;
+}
+
+/* Password Reset Card */
+.password-reset-card {
+    max-width: 520px;
+}
+
+/* Page Heading */
+.password-reset-card .password-header h1 {
+    font-size: 2rem;
+}
+
+/* Email Input Field */
+.password-reset-card input[type="email"] {
+    background-color: #fafbf8;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 10px;
+    padding: 12px 15px;
+}
+
+.password-reset-card input[type="email"]:focus {
+    background-color: #ffffff;
+    border-color: var(--theme-accent, #8ca783);
+    box-shadow: 0 0 0 4px rgba(140, 167, 131, 0.15);
+}
+
+/* Return to Login Button */
+.password-reset-card .btn-outline-primary {
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 576px) {
+
+    .password-reset-card {
+        padding: 25px 20px;
+    }
+
+    .password-reset-card .password-header h1 {
+        font-size: 1.6rem;
+    }
+}
+
+
+/* ==========================================
+   Password Reset Confirm Page
+   ========================================== */
+
+.password-confirm-card {
+    max-width: 560px;
+}
+
+/* Password Reset Heading */
+.password-confirm-card .password-header h1 {
+    font-size: 2rem;
+}
+
+/* Password Input Fields */
+.password-confirm-card input[type="password"] {
+    background-color: #fafbf8;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 10px;
+    padding: 12px 15px;
+}
+
+.password-confirm-card input[type="password"]:focus {
+    background-color: #ffffff;
+    border-color: var(--theme-accent, #8ca783);
+    box-shadow: 0 0 0 4px rgba(140, 167, 131, 0.15);
+}
+
+/* Password Requirements Panel */
+.password-confirm-card .form-text:has(ul) {
+    background-color: #f4f7f0;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 12px;
+    color: var(--theme-muted, #596958);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.password-confirm-card .form-text ul {
+    padding-left: 18px;
+    margin: 0;
+}
+
+.password-confirm-card .form-text li {
+    margin-bottom: 6px;
+}
+
+.password-confirm-card .form-text li:last-child {
+    margin-bottom: 0;
+}
+
+/* Invalid or Expired Link Icon */
+.password-warning-icon {
+    background-color: #fff3df;
+    color: #a66b21;
+}
+
+/* Back to Login Button */
+.password-confirm-card .btn-outline-primary {
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 576px) {
+
+    .password-confirm-card {
+        padding: 25px 20px;
+    }
+
+    .password-confirm-card .password-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .password-confirm-card .form-text:has(ul) {
+        padding: 12px;
+    }
+}
+
+
+/* ==========================================
+   Password Reset Complete Page
+   ========================================== */
+
+.password-complete-card {
+    max-width: 520px;
+}
+
+/* Success Icon */
+.password-success-icon {
+    width: 80px;
+    height: 80px;
+    background-color: var(--theme-sage, #e8eee3);
+    color: var(--theme-primary, #38634a);
+    border: 3px solid #d4e3cf;
+}
+
+/* Success Confirmation Panel */
+.password-success-panel {
+    background-color: #f4f7f0;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+/* Success Message Heading */
+.password-success-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.password-success-heading svg {
+    color: var(--theme-primary, #38634a);
+    flex-shrink: 0;
+}
+
+.password-success-heading h5 {
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Success Message */
+.password-success-panel p {
+    color: var(--theme-muted, #596958);
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+/* Cookbook Quote */
+.password-complete-quote {
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    color: #527653;
+    margin: 25px 0 15px;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 576px) {
+
+    .password-complete-card {
+        padding: 25px 20px;
+    }
+
+    .password-success-icon {
+        width: 65px;
+        height: 65px;
+    }
+
+    .password-success-panel {
+        padding: 15px;
+    }
+
+    .password-complete-quote {
+        font-size: 1rem;
+    }
+}

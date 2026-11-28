@@ -1,23 +1,128 @@
+
 {% extends "base.html" %}
 {% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}New Recipe{% endblock title %}
 
 {% block content %}
-<h1>New Recipe</h1>
-<form action="" method="post">
-    {% csrf_token %}
-    <h4>Recipe Information</h4>
-    {{ form|crispy }}
-  <hr>
-        <h4>Ingredients</h4>
 
-        {{ ingredient_formset.management_form }}
-        {{ ingredient_formset.non_form_errors }}
+<div class="container py-4">
 
-        {% for ingredient_form in ingredient_formset %}
-            <div class="card p-3 mb-3">
-                {{ ingredient_form.as_p }}
+    <h1 class="mb-2">New Recipe</h1>
+
+    <p class="text-muted mb-4">
+        Add a new recipe to your personal cookbook.
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <!-- Recipe Information -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header">
+                <h5 class="mb-0">Recipe Information</h5>
             </div>
-        {% endfor %}
-    <button class = "btn btn-success ms-2" type="submit">Save Recipe</button>
-</form>
+
+            <div class="card-body">
+                {{ form|crispy }}
+            </div>
+
+        </div>
+
+        <!-- Recipe Ingredients -->
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header">
+                <h5 class="mb-0">Recipe Ingredients</h5>
+            </div>
+
+            <div class="card-body">
+
+                <p class="text-muted">
+                    Select your ingredients and enter the
+                    quantity and unit of measurement.
+                </p>
+
+                {{ ingredient_formset.management_form }}
+                {{ ingredient_formset.non_form_errors }}
+
+                {% for ingredient_form in ingredient_formset %}
+
+                    <div class="ingredient-row border rounded p-3 mb-3">
+
+                        {{ ingredient_form.non_field_errors }}
+
+                        {% for hidden in ingredient_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        <div class="row g-3 align-items-start">
+
+                            <!-- Ingredient -->
+                            <div class="col-12 col-md-5">
+                                {{ ingredient_form.ingredient|as_crispy_field }}
+
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-primary btn-sm mt-2"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#ingredientModal"
+                                    data-select-id="{{ ingredient_form.ingredient.id_for_label }}"
+                                >
+                                    + New Ingredient
+                                </button>
+                            </div>
+
+                            <!-- Quantity -->
+                            <div class="col-6 col-md-2">
+                                {{ ingredient_form.quantity|as_crispy_field }}
+                            </div>
+
+                            <!-- Unit -->
+                            <div class="col-6 col-md-3">
+                                {{ ingredient_form.unit|as_crispy_field }}
+                            </div>
+
+                            <!-- Delete -->
+                            <div class="col-12 col-md-2">
+                                {% if ingredient_formset.can_delete %}
+                                    {{ ingredient_form.DELETE|as_crispy_field }}
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-between">
+
+            <a href="{% url 'recipe_list' %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-success">
+                Save Recipe
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Ingredient modal: outside the recipe form -->
+{% include "includes/ingredient_modal.html" %}
+<script src="{% static 'js/ingredient_modal.js' %}" defer></script>
+
 {% endblock content %}

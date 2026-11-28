@@ -38,6 +38,12 @@ class Recipe(models.Model):
 
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
+    image = models.ImageField(
+        upload_to="recipe_images/",
+        blank=True,
+        null=True,
+        verbose_name="Recipe photo",
+    )
     is_favorite = models.BooleanField(default=False)
 
     # Recipe and ingredient relationship
@@ -71,8 +77,6 @@ class Recipe(models.Model):
     # External recipe source information
     source_name = models.CharField(max_length=100, blank=True)
     source_id = models.CharField(max_length=100, blank=True)
-    source_url = models.URLField(blank=True)
-    image_url = models.URLField(blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -88,6 +92,11 @@ class Recipe(models.Model):
     def total_time(self):
         """Return total preparation and cooking time."""
         return self.prep_time + self.cook_time
+
+    @property
+    def display_image_url(self):
+        """Prefer an uploaded photo over the imported recipe image."""
+        return self.image.url if self.image else self.image_url
 
     # External API information
     themealdb_id = models.CharField(
