@@ -1,6 +1,10 @@
 from django.urls import path
 
 from .views import (
+    CategoryListView,
+    CategoryCreateView,
+    CategoryUpdateView,
+    CategoryDeleteView,
     RecipeCreateView,
     RecipeDeleteView,
     RecipeDetailView,
@@ -12,6 +16,10 @@ from .views import (
 )
 
 urlpatterns = [
+    path("categories/", CategoryListView.as_view(), name="category_list"),
+    path("categories/new/", CategoryCreateView.as_view(), name="category_new"),
+    path("categories/<int:pk>/edit/", CategoryUpdateView.as_view(), name="category_edit"),
+    path("categories/<int:pk>/delete/", CategoryDeleteView.as_view(), name="category_delete"),
     path("<int:pk>/", RecipeDetailView.as_view(), name="recipe_detail"),
     path("<int:pk>/edit/", RecipeUpdateView.as_view(), name="recipe_edit"),
     path("<int:pk>/delete/", RecipeDeleteView.as_view(), name="recipe_delete"),

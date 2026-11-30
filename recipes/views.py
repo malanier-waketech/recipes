@@ -5,6 +5,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
 from django.db.models import BooleanField, Case, Count, F, Q, Value, When
 from django.shortcuts import redirect, render
+from django.db.models.functions import Lower
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, FormView, ListView
@@ -13,7 +14,7 @@ from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.http import JsonResponse
 from django.db import IntegrityError
 
-from .forms import CommentForm, RecipeIngredientFormSet, RecipeImportForm
+from .forms import CategoryForm, CommentForm, RecipeIngredientFormSet, RecipeImportForm
 from .services.recipe_metadata import fetch_metadata
 from .models import Category, Comment, Ingredient, Recipe, RecipeIngredient
 from .services.themealdb import (
@@ -212,7 +213,18 @@ class RecipeDetailView(LoginRequiredMixin, DetailView):
         return HttpResponseBadRequest("Unknown action")
 
 
-class RecipeUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+class OwnedCategoryChoicesMixin:
+    """Restrict category selection and POST validation to owned categories."""
+
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        form.fields["category"].queryset = Category.objects.filter(
+            owner_id=self.request.user
+        ).order_by(Lower("name"), "pk")
+        return form
+
+
+class RecipeUpdateView(LoginRequiredMixin, UserPassesTestMixin, OwnedCategoryChoicesMixin, UpdateView):
     """Allow users to edit recipes and their associated ingredients."""
 
     model = Recipe
@@ -285,7 +297,7 @@ class RecipeDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
         return obj.owner_id == self.request.user
 
 
-class RecipeCreateView(LoginRequiredMixin, CreateView):
+class RecipeCreateView(LoginRequiredMixin, OwnedCategoryChoicesMixin, CreateView):
     model = Recipe
     template_name = "recipe_new.html"
 
@@ -447,10 +459,13 @@ def recipe_api_import(request, meal_id):
     with transaction.atomic():
         category_name = (meal.get("strCategory") or "Uncategorized").strip()
 
-        category, created = Category.objects.get_or_create(
-            name=category_name,
-            owner_id=request.user,
-        )
+        category = Category.objects.filter(
+            name__iexact=category_name, owner_id=request.user
+        ).order_by("pk").first()
+        if category is None:
+            category = Category.objects.create(
+                name=category_name, owner_id=request.user
+            )
 
         recipe = Recipe.objects.create(
             title=meal.get("strMeal") or "Untitled Recipe",
@@ -541,3 +556,57 @@ def ingredient_create(request):
         },
         status=201 if created else 200,
     )
+class OwnedCategoryMixin(LoginRequiredMixin):
+    model = Category
+    success_url = reverse_lazy("category_list")
+
+    def get_queryset(self):
+        return Category.objects.filter(owner_id=self.request.user).order_by(Lower("name"), "pk")
+
+
+class CategoryListView(OwnedCategoryMixin, ListView):
+    template_name = "category_list.html"
+    context_object_name = "categories"
+
+    def get_queryset(self):
+        return super().get_queryset().annotate(
+            recipe_count=Count("recipes", filter=Q(recipes__owner_id=self.request.user))
+        )
+
+
+class CategoryFormMixin:
+    form_class = CategoryForm
+    template_name = "category_form.html"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["user"] = self.request.user
+        return kwargs
+
+    def form_valid(self, form):
+        form.instance.owner_id = self.request.user
+        return super().form_valid(form)
+
+
+class CategoryCreateView(OwnedCategoryMixin, CategoryFormMixin, CreateView):
+    pass
+
+
+class CategoryUpdateView(OwnedCategoryMixin, CategoryFormMixin, UpdateView):
+    pass
+
+
+class CategoryDeleteView(OwnedCategoryMixin, DeleteView):
+    template_name = "category_delete.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["recipe_count"] = self.object.recipes.filter(owner_id=self.request.user).count()
+        return context
+
+    def form_valid(self, form):
+        # Avoid modifying another user's recipes if legacy invalid links exist.
+        if self.object.recipes.exclude(owner_id=self.request.user).exists():
+            messages.error(self.request, "This category has invalid recipe links. Contact an administrator.")
+            return redirect("category_list")
+        return super().form_valid(form)

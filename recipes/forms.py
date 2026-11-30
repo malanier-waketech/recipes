@@ -1,7 +1,7 @@
 from django import forms
 from django.forms import inlineformset_factory
 
-from .models import Comment, Ingredient, Recipe, RecipeIngredient
+from .models import Category, Comment, Ingredient, Recipe, RecipeIngredient
 
 RecipeIngredientFormSet = inlineformset_factory(
     Recipe,
@@ -46,3 +46,26 @@ class RecipeImportForm(forms.Form):
     cook_time = forms.IntegerField(min_value=0, max_value=10080, label="Cook time (minutes)")
     servings = forms.IntegerField(min_value=1, max_value=1000)
     difficulty = forms.ChoiceField(choices=Recipe.DIFFICULTY_CHOICES, initial="easy")
+
+class CategoryForm(forms.ModelForm):
+    """Validate category names within the current user's cookbook."""
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    class Meta:
+        model = Category
+        fields = ["name", "description"]
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "form-control"}),
+            "description": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
+        }
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        if not name:
+            raise forms.ValidationError("Enter a category name.")
+        if Category.objects.filter(owner_id=self.user, name__iexact=name).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("You already have a category with this name.")
+        return name

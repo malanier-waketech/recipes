@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/category.css' %}">{% endblock %}
+{% block title %}Delete Category{% endblock %}
+{% block content %}
+<div class="category-page category-form-wrap">
+<section class="dashboard-card category-item">
+    <h1 class="h2">Delete Category</h1>
+    <p>Are you sure you want to delete <strong>{{ object.name }}</strong>?</p>
+    <div class="alert alert-warning">This category contains {{ recipe_count }} recipe{{ recipe_count|pluralize }}. Your recipes will not be deleted; they will become Uncategorized.</div>
+    <p>This action cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-danger" type="submit">Delete Category</button>
+            <a class="btn btn-outline-secondary" href="{% url 'category_list' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+</div>
+{% endblock %}

@@ -3,7 +3,7 @@ from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase, SimpleTestCase
 from django.urls import reverse
-from .models import Ingredient, Recipe, RecipeIngredient
+from .models import Category, Ingredient, Recipe, RecipeIngredient
 from .services.themealdb import extract_ingredients, parse_measurement
 from .services.recipe_metadata import parse_metadata, minutes, servings
 
@@ -290,3 +290,93 @@ class RecipeDiscoveryViewTests(TestCase):
     def test_invalid_mode(self, search):
         self.assertContains(self.client.get(self.url, {"mode": "invalid", "q": "Soup"}), "Choose a valid search method")
         search.assert_not_called()
+
+class CategoryOwnershipTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="category_owner")
+        self.other = get_user_model().objects.create_user(username="category_other")
+        self.own = Category.objects.create(owner_id=self.user, name="Breakfast")
+        self.private = Category.objects.create(owner_id=self.other, name="Private")
+        self.recipe = Recipe.objects.create(owner_id=self.user, title="Toast", instructions="Toast.", category=self.own)
+        self.client.force_login(self.user)
+
+    def test_list_owned_only(self):
+        response = self.client.get(reverse("category_list"))
+        self.assertEqual(list(response.context["categories"]), [self.own])
+
+    def test_create(self):
+        response = self.client.post(reverse("category_new"), {"name": "Dessert", "owner_id": self.other.pk})
+        self.assertRedirects(response, reverse("category_list"))
+        self.assertTrue(Category.objects.filter(owner_id=self.user, name="Dessert").exists())
+
+    def test_duplicate_and_blank_names(self):
+        for name in (" breakfast ", " "):
+            response = self.client.post(reverse("category_new"), {"name": name})
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.context["form"].errors)
+        self.assertEqual(Category.objects.filter(owner_id=self.user).count(), 1)
+
+    def test_same_name_different_owner(self):
+        self.assertEqual(self.client.post(reverse("category_new"), {"name": "Private"}).status_code, 302)
+
+    def test_edit(self):
+        response = self.client.post(reverse("category_edit", args=[self.own.pk]), {"name": "Brunch"})
+        self.assertEqual(response.status_code, 302)
+        self.own.refresh_from_db()
+        self.assertEqual(self.own.name, "Brunch")
+
+    def test_delete_preserves_recipe(self):
+        url = reverse("category_delete", args=[self.own.pk])
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertTrue(Category.objects.filter(pk=self.own.pk).exists())
+        self.assertEqual(self.client.post(url).status_code, 302)
+        self.recipe.refresh_from_db()
+        self.assertIsNone(self.recipe.category_id)
+
+    def test_other_category_access_denied(self):
+        for route in ("category_edit", "category_delete"):
+            url = reverse(route, args=[self.private.pk])
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.assertEqual(self.client.post(url, {"name": "Changed"}).status_code, 404)
+        self.private.refresh_from_db()
+        self.assertEqual(self.private.name, "Private")
+
+    def test_recipe_category_choices_and_forged_post(self):
+        for url in (reverse("recipe_new"), reverse("recipe_edit", args=[self.recipe.pk])):
+            response = self.client.get(url)
+            self.assertEqual(list(response.context["form"].fields["category"].queryset), [self.own])
+            prefix = response.context["ingredient_formset"].prefix
+            data = {"title": "Toast", "instructions": "Toast.", "prep_time": 1,
+                    "cook_time": 2, "servings": 1, "difficulty": "easy",
+                    "category": self.private.pk, f"{prefix}-TOTAL_FORMS": 0,
+                    f"{prefix}-INITIAL_FORMS": 0}
+            response = self.client.post(url, data)
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("category", response.context["form"].errors)
+        self.recipe.refresh_from_db()
+        self.assertEqual(self.recipe.category, self.own)
+        self.assertEqual(Recipe.objects.count(), 1)
+
+    def test_owned_category_assignment(self):
+        url = reverse("recipe_new")
+        prefix = self.client.get(url).context["ingredient_formset"].prefix
+        data = {"title": "New Toast", "instructions": "Toast.", "prep_time": 1,
+                "cook_time": 2, "servings": 1, "difficulty": "easy",
+                "category": self.own.pk, f"{prefix}-TOTAL_FORMS": 0,
+                f"{prefix}-INITIAL_FORMS": 0}
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.assertEqual(Recipe.objects.get(title="New Toast").category, self.own)
+
+    def test_login_required(self):
+        self.client.logout()
+        for route, args in [("category_list", []), ("category_new", []),
+                            ("category_edit", [self.own.pk]), ("category_delete", [self.own.pk])]:
+            self.assertEqual(self.client.get(reverse(route, args=args)).status_code, 302)
+
+    @patch("recipes.views.get_meal")
+    def test_import_category_owned(self, get_meal):
+        get_meal.return_value = {"strMeal": "Soup", "strCategory": "Private", "strInstructions": "Cook"}
+        response = self.client.post(reverse("recipe_api_import", args=["999"]),
+                                    {"prep_time": 1, "cook_time": 2, "servings": 1, "difficulty": "easy"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Recipe.objects.get(themealdb_id="999").category.owner_id, self.user)

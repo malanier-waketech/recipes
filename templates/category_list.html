@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/category.css' %}">{% endblock %}
+{% block title %}My Categories | Ctrl + Alt + Eat{% endblock %}
+{% block content %}
+<div class="category-page">
+<section class="dashboard-hero mb-4">
+    <span class="dashboard-eyebrow">ORGANIZE YOUR COOKBOOK</span>
+    <h1 class="display-6 fw-bold mt-2">My Categories</h1>
+    <p class="lead">Create and manage categories to keep your personal cookbook organized.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="{% url 'category_new' %}">+ New Category</a>
+        <a class="btn btn-outline-primary" href="{% url 'recipe_list' %}">Back to My Cookbook</a>
+    </div>
+</section>
+<p class="text-muted">Showing {{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}</p>
+{% for category in categories %}
+<article class="dashboard-card category-item mb-3">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div><h2 class="h5">{{ category.name }}</h2><p class="text-muted">{{ category.description|default:"No description." }}</p></div>
+        <span class="cookbook-category align-self-start">{{ category.recipe_count }} recipe{{ category.recipe_count|pluralize }}</span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 justify-content-end">
+        <a class="btn btn-outline-primary" href="{% url 'recipe_list' %}?category={{ category.pk }}">View Recipes</a>
+        <a class="btn btn-outline-primary" href="{% url 'category_edit' category.pk %}">Edit</a>
+        <a class="btn btn-outline-danger" href="{% url 'category_delete' category.pk %}">Delete</a>
+    </div>
+</article>
+{% empty %}
+<div class="dashboard-card text-center"><h2 class="h5">No categories yet</h2><p>Create your first category to organize your recipes.</p><a class="btn btn-primary" href="{% url 'category_new' %}">New Category</a></div>
+{% endfor %}
+</div>
+{% endblock %}

@@ -8,6 +8,7 @@
     <div class="d-flex flex-wrap gap-2">
         <a class="btn btn-primary" href="{% url 'recipe_new' %}">+ New Recipe</a>
         <a class="btn btn-outline-primary" href="{% url 'recipe_api_search' %}">Import Recipes</a>
+        <a class="btn btn-outline-primary" href="{% url 'category_list' %}">Manage Categories</a>
     </div>
 </section>
 <form method="get" action="{% url 'recipe_list' %}" class="dashboard-card mb-4">

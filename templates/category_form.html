@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/category.css' %}">{% endblock %}
+{% block title %}{% if object %}Edit{% else %}New{% endif %} Category{% endblock %}
+{% block content %}
+<div class="category-page category-form-wrap">
+<section class="dashboard-card category-item">
+    <span class="dashboard-eyebrow">ORGANIZE YOUR COOKBOOK</span>
+    <h1 class="h2 mt-2">{% if object %}Edit{% else %}New{% endif %} Category</h1>
+    <p class="text-muted">Organize your favorite recipes.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="text-danger" role="alert">{{ error }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+        <p class="form-text">Choose a unique category name within your cookbook.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" type="submit">Save Category</button>
+            <a class="btn btn-outline-secondary" href="{% url 'category_list' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+</div>
+{% endblock %}
