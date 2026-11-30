@@ -3,6 +3,9 @@ from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 from django.conf import settings
+import re
+from decimal import Decimal, ROUND_HALF_UP
+from fractions import Fraction
 
 BASE_URL = (
     "https://www.themealdb.com/api/json/v1/"
@@ -52,6 +55,69 @@ def get_meal(meal_id):
 
     return meals[0] if meals else None
 
+def parse_measurement(measurement):
+    """Separate an ingredient measurement into quantity and unit."""
+
+    measurement = (measurement or "").strip()
+
+    if not measurement:
+        return None, ""
+
+    # Convert common Unicode fractions.
+    fractions = {
+        "½": "1/2",
+        "¼": "1/4",
+        "¾": "3/4",
+        "⅓": "1/3",
+        "⅔": "2/3",
+        "⅛": "1/8",
+        "⅜": "3/8",
+        "⅝": "5/8",
+        "⅞": "7/8",
+    }
+
+    for symbol, replacement in fractions.items():
+        measurement = measurement.replace(
+            symbol, f" {replacement}"
+        )
+
+    measurement = measurement.strip()
+
+    # Support whole numbers, decimals, and fractions.
+    pattern = (
+        r"^(\d+\s+\d+/\d+|\d+/\d+|"
+        r"\d+(?:\.\d+)?|\.\d+)\s*(.*)$"
+    )
+
+    match = re.match(pattern, measurement)
+
+    if not match:
+        return None, measurement[:50]
+
+    quantity_text = match.group(1)
+    unit = match.group(2).strip()
+
+    try:
+        quantity = sum(
+            (Fraction(part) for part in quantity_text.split()),
+            Fraction(0),
+        )
+
+        quantity = (
+            Decimal(quantity.numerator)
+            / Decimal(quantity.denominator)
+        ).quantize(
+            Decimal("0.01"),
+            rounding=ROUND_HALF_UP,
+        )
+
+        if quantity > Decimal("999999.99"):
+            return None, measurement[:50]
+
+        return quantity, unit[:50]
+
+    except (ValueError, ZeroDivisionError, ArithmeticError):
+        return None, measurement[:50]
 
 def extract_ingredients(meal):
     """Convert API ingredient fields into a list."""
@@ -68,9 +134,13 @@ def extract_ingredients(meal):
         ).strip()
 
         if name:
+            quantity, unit = parse_measurement(measurement)
+
             ingredients.append({
                 "name": name,
                 "measurement": measurement,
+                "quantity": quantity,
+                "unit": unit,
             })
 
     return ingredients

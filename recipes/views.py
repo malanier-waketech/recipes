@@ -430,6 +430,8 @@ def recipe_api_import(request, meal_id):
                 recipe=recipe,
                 ingredient=ingredient,
                 measurement=item["measurement"],
+                quantity=item["quantity"],
+                unit=item["unit"],
             )
 
     messages.success(

@@ -2560,3 +2560,44 @@ hr {
     outline: 2px solid var(--theme-accent);
     outline-offset: 2px;
 }
+
+/* ========================================
+   Site Footer
+   ======================================== */
+
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.site-footer {
+    margin-top: auto;
+    padding: 24px 15px;
+    background-color: #e7eee1;
+    border-top: 1px solid #d3dfce;
+    color: #234d3c;
+    text-align: center;
+}
+
+.footer-brand {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.footer-copyright {
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+}
+
+.footer-tagline {
+    font-size: 0.8rem;
+    font-style: italic;
+    color: #607568;
+    margin-bottom: 0;
+}
