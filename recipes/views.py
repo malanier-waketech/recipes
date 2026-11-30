@@ -501,6 +501,8 @@ def recipe_api_import(request, meal_id):
             themealdb_id=meal_id,
             image_url=meal.get("strMealThumb") or "",
             source_url=meal.get("strSource") or "",
+            source_name="TheMealDB",
+            source_id=str(meal_id),
         )
 
         for item in extract_ingredients(meal):
