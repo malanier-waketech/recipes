@@ -74,6 +74,7 @@ class RecipeAdmin(admin.ModelAdmin):
     list_filter = [
         "category",
         "difficulty",
+        "owner_id",
         "is_favorite",
         "created_at",
     ]

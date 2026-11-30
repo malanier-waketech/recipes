@@ -9,8 +9,14 @@
     <section class="dashboard-hero mb-4">
         <span class="dashboard-eyebrow">RECIPE DISCOVERY</span>
         <h1 class="display-6 fw-bold mt-2">Find New Recipes</h1>
+        {% if user.is_authenticated %}
         <p class="lead">Discover something delicious and add new favorites to your personal cookbook.</p>
         <a class="btn btn-outline-primary" href="{% url 'recipe_list' %}">Back to My Cookbook</a>
+        {% else %}
+        <p class="lead">Explore recipes from around the world. Create an account to save your favorites to your personal cookbook.</p>
+        <a class="btn btn-primary" href="{% url 'signup' %}">Create an Account</a>
+        <a class="btn btn-outline-primary" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Log In</a>
+        {% endif %}
         <p class="small text-muted mt-3 mb-0">Powered by TheMealDB</p>
     </section>
     <section class="dashboard-card mb-4">
@@ -71,7 +77,11 @@
                         {% if meal.strArea %}<span class="cookbook-category">{{ meal.strArea }}</span>{% endif %}
                     </div>
                     <h2 class="h5">{{ meal.strMeal }}</h2>
-                    {% if meal.saved_url %}
+                    {% if not user.is_authenticated %}
+                    <p class="small text-muted">Log in to review and import this recipe into your cookbook.</p>
+                    {% url 'recipe_api_import' meal.idMeal as import_url %}
+                    <a class="btn btn-outline-primary mt-auto" href="{% url 'login' %}?next={{ import_url|urlencode }}">Log In to Import</a>
+                    {% elif meal.saved_url %}
                     <p class="discovery-saved small">✓ Already in My Cookbook</p>
                     <a class="btn btn-outline-primary mt-auto" href="{{ meal.saved_url }}">View Recipe</a>
                     {% else %}

@@ -282,9 +282,52 @@ class RecipeDiscoveryViewTests(TestCase):
         response = self.client.get(self.url, {"q": "Soup"})
         self.assertEqual(response.context["meals"][0]["saved_url"], recipe.get_absolute_url())
 
-    def test_login_required(self):
+    def test_guest_can_open_discovery(self):
         self.client.logout()
-        self.assertEqual(self.client.get(self.url).status_code, 302)
+        self.assertContains(self.client.get(self.url), "Find New Recipes")
+
+    @patch("recipes.views.search_meals")
+    def test_guest_name_search(self, search):
+        self.client.logout()
+        search.return_value = [self.meal]
+        response = self.client.get(self.url, {"q": "Soup"})
+        self.assertContains(response, "Soup")
+        self.assertContains(response, "Log In to Import")
+        self.assertNotContains(response, "Review &amp; Import Recipe")
+        self.assertFalse(Recipe.objects.exists())
+
+    @patch("recipes.views.list_search_options", return_value=[])
+    @patch("recipes.views.filter_meals")
+    def test_guest_filter_searches(self, search, options):
+        self.client.logout()
+        search.return_value = [self.meal]
+        for mode, query in [("ingredient", "Salt"), ("category", "Starter"), ("cuisine", "Italian")]:
+            with self.subTest(mode=mode):
+                response = self.client.get(self.url, {"mode": mode, "q": query})
+                self.assertContains(response, "Log In to Import")
+                search.assert_called_with(mode, query)
+                self.assertEqual(response.context["result_count"], 1)
+        self.assertFalse(Recipe.objects.exists())
+
+    @patch("recipes.views.search_meals")
+    def test_guest_cannot_see_saved_recipe(self, search):
+        Recipe.objects.create(owner_id=self.user, title="Soup", instructions="Cook", themealdb_id="123")
+        self.client.logout()
+        search.return_value = [self.meal]
+        response = self.client.get(self.url, {"q": "Soup"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.context["meals"][0]["saved_url"])
+        self.assertNotContains(response, "Already in My Cookbook")
+
+    @patch("recipes.views.get_meal")
+    def test_guest_cannot_import(self, get_meal):
+        self.client.logout()
+        url = reverse("recipe_api_import", args=["123"])
+        expected = reverse("login") + "?next=" + url
+        for response in (self.client.get(url), self.client.post(url, {"prep_time": 10, "cook_time": 20, "servings": 4, "difficulty": "easy"})):
+            self.assertRedirects(response, expected, fetch_redirect_response=False)
+        get_meal.assert_not_called()
+        self.assertFalse(Recipe.objects.exists())
 
     @patch("recipes.views.search_meals")
     def test_invalid_mode(self, search):

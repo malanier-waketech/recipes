@@ -93,15 +93,6 @@
                         </a>
                     </li>
 
-                    <!-- Import Recipes -->
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'recipe_api_search' %}active{% endif %}"
-                            href="{% url 'recipe_api_search' %}"
-                        >
-                            Import Recipes
-                        </a>
-                    </li>
-
                     <!-- My Grocery Lists -->
                     <li class="nav-item">
                         <a
@@ -132,6 +123,15 @@
 
 
                     {% endif %}
+
+                    <!-- Find New Recipes -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'recipe_api_search' %}active{% endif %}"
+                            href="{% url 'recipe_api_search' %}"
+                        >
+                            Find New Recipes
+                        </a>
+                    </li>
 
                 </ul>
 
