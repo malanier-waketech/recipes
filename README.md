@@ -30,7 +30,6 @@ The project demonstrates Django models, relational database design, class-based 
 - Search [TheMealDB](https://www.themealdb.com/) by recipe name, ingredient, category, or cuisine.
 - Preview results and import selected recipes into a personal cookbook.
 - Import available images, instructions, ingredients, and measurements.
-- Check for existing imports to avoid ordinary duplicate saves.
 - Review preparation time, cooking time, servings, and difficulty before saving. Metadata retrieval is attempted when a suitable source is available; missing or inaccurate values can be corrected manually.
 
 ### Grocery Lists
