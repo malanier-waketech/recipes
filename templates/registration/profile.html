@@ -1,120 +1,86 @@
-
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}
-My Profile | Ctrl + Alt + Eat
-{% endblock title %}
+{% block title %}My Profile | Ctrl + Alt + Eat{% endblock title %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock extra_css %}
 
 {% block content %}
+<section class="profile-page" aria-labelledby="profile-heading">
+    <div class="profile-shell">
+        <header class="profile-header">
+            <span class="dashboard-eyebrow">MAKE IT YOUR OWN</span>
+            <h1 id="profile-heading">My Profile</h1>
+            <p>Personalize your account and make your cookbook feel like home.</p>
+        </header>
 
-<div class="container py-4">
+        {% for message in messages %}
+            <div class="alert {% if message.level_tag == 'error' %}alert-danger{% else %}alert-{{ message.level_tag|default:'info' }}{% endif %}" role="status">{{ message }}</div>
+        {% endfor %}
 
-    <div class="card shadow-sm border-0 mx-auto"
-         style="max-width: 750px;">
-
-        <div class="card-header bg-success text-white">
-            <h3 class="mb-0">My Profile</h3>
+        <div class="profile-section profile-identity">
+            {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" alt="Profile avatar" class="profile-avatar">
+            {% else %}
+                <div class="profile-avatar profile-avatar-placeholder" aria-hidden="true">{{ user.username|first|upper }}</div>
+            {% endif %}
+            <h2>{{ user.get_full_name|default:user.username }}</h2>
+            <p class="mb-0">@{{ user.username }}</p>
         </div>
 
-        <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
 
-            <!-- Profile Avatar -->
-            <div class="text-center mb-4">
-
-                {% if user.avatar %}
-
-                    <img
-                        src="{{ user.avatar.url }}"
-                        alt="Profile Avatar"
-                        class="rounded-circle border"
-                        style="width: 130px;
-                               height: 130px;
-                               object-fit: cover;"
-                    >
-
-                {% else %}
-
-                    <div
-                        class="rounded-circle bg-secondary
-                               text-white d-flex
-                               align-items-center
-                               justify-content-center mx-auto"
-                        style="width: 130px;
-                               height: 130px;
-                               font-size: 48px;">
-
-                        {{ user.username|first|upper }}
-
-                    </div>
-
-                {% endif %}
-
-                <h4 class="mt-3">
-                    {{ user.get_full_name|default:user.username }}
-                </h4>
-
-                <p class="text-muted">
-                    @{{ user.username }}
-                </p>
-
-            </div>
-
-            <!-- Profile Form -->
-            <form method="post"
-                  enctype="multipart/form-data">
-
-                {% csrf_token %}
-
-                {% if form.non_field_errors %}
-                    <div class="alert alert-danger">
-                        {{ form.non_field_errors }}
-                    </div>
-                {% endif %}
-
-                {% for field in form %}
-
-                    <div class="mb-3">
-
-                        <label for="{{ field.id_for_label }}"
-                               class="form-label fw-semibold">
-                            {{ field.label }}
-                        </label>
-
-                        {{ field }}
-
-                        {% if field.help_text %}
-                            <div class="form-text">
-                                {{ field.help_text }}
+            <section class="profile-section" aria-labelledby="personal-heading">
+                <h2 id="personal-heading">Personal Information</h2>
+                <p class="profile-hint">Keep your account details up to date.</p>
+                <div class="row g-3">
+                    {% for field in form.visible_fields %}
+                        {% if field.name != 'avatar' and field.name != 'bio' %}
+                            <div class="col-12 col-md-6">
+                                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                                {{ field }}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {% for error in field.errors %}<div class="text-danger small" role="alert">{{ error }}</div>{% endfor %}
                             </div>
                         {% endif %}
-
-                        {% for error in field.errors %}
-                            <div class="text-danger small">
-                                {{ error }}
-                            </div>
-                        {% endfor %}
-
-                    </div>
-
-                {% endfor %}
-
-                <div class="d-grid mt-4">
-
-                    <button type="submit"
-                            class="btn btn-success btn-lg">
-
-                        Save Profile Changes
-
-                    </button>
-
+                    {% endfor %}
                 </div>
+            </section>
 
-            </form>
+            <section class="profile-section" aria-labelledby="customize-heading">
+                <h2 id="customize-heading">Profile Customization</h2>
+                <p class="profile-hint">Add a photo and share a little about your cooking interests.</p>
+                <div class="mb-3">
+                    {% with field=form.avatar %}
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                                {{ field }}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {% for error in field.errors %}<div class="text-danger small" role="alert">{{ error }}</div>{% endfor %}
+                    {% endwith %}
+                </div>
+                <div>
+                    {% with field=form.bio %}
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                                {{ field }}
+                                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                {% for error in field.errors %}<div class="text-danger small" role="alert">{{ error }}</div>{% endfor %}
+                    {% endwith %}
+                </div>
+            </section>
 
-        </div>
-
+            <div class="profile-actions">
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-success">Save Profile Changes</button>
+            </div>
+        </form>
     </div>
-
-</div>
-
+</section>
 {% endblock content %}

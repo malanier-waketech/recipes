@@ -1,0 +1,53 @@
+/* My Profile — scoped to the profile page. */
+.profile-page {
+    background: linear-gradient(135deg, #e8eee3, #f7f5ed 50%, #dce7d7);
+    border-radius: 24px;
+    padding: clamp(16px, 4vw, 40px);
+}
+.profile-shell { max-width: 850px; margin: 0 auto; }
+.profile-header { text-align: center; margin-bottom: 28px; }
+.profile-header h1, .profile-section h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-weight: 700;
+}
+.profile-header h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+.profile-header p, .profile-hint, .profile-identity p { color: var(--theme-muted, #596958); }
+.profile-section {
+    background: #fff;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 20px;
+    padding: clamp(16px, 3vw, 28px);
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(41, 76, 56, .07);
+    overflow-wrap: anywhere;
+}
+.profile-section h2 { font-size: 1.4rem; margin-bottom: 8px; }
+.profile-hint { font-size: .95rem; margin-bottom: 20px; }
+.profile-identity { text-align: center; }
+.profile-avatar {
+    width: 130px; height: 130px; border-radius: 50%; object-fit: cover;
+    border: 4px solid #fff; box-shadow: 0 0 0 2px #8ca783;
+    margin: 0 auto 16px; display: block;
+}
+.profile-avatar-placeholder {
+    display: flex; align-items: center; justify-content: center;
+    background: #dce7d7; color: #294c38; font-size: 48px; font-weight: 600;
+}
+.profile-section .form-label { color: #344b38; font-weight: 600; }
+.profile-section .form-control {
+    background: #fafbf8; border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 10px; padding: 10px 12px;
+}
+.profile-section .form-control:focus {
+    background: #fff; border-color: #8ca783;
+    box-shadow: 0 0 0 4px rgba(140, 167, 131, .15);
+}
+.profile-section textarea { min-height: 120px; resize: vertical; }
+.profile-section input[type="checkbox"] { accent-color: #38634a; }
+.profile-actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.profile-actions .btn { margin: 0; padding: 12px 24px; border-radius: 10px; font-weight: 600; }
+@media (max-width: 575.98px) {
+    .profile-page { border-radius: 16px; }
+    .profile-actions .btn { flex: 1 1 auto; }
+}
