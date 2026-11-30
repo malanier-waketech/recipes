@@ -1,0 +1,9 @@
+ .import-review h1,.import-review h2 {font-family:Georgia,serif;color:var(--theme-primary-dark,#294c38)}
+.import-summary {display:flex;align-items:center;gap:16px;margin:20px 0;overflow-wrap:anywhere}
+.import-summary img {width:90px;height:90px;object-fit:cover;border-radius:12px}
+.import-summary h2 {font-size:1.25rem}
+.import-review p {overflow-wrap:anywhere}
+.import-total {background:var(--theme-sage,#e8eee3);padding:14px;border-radius:10px}
+.import-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.import-actions > .btn {display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;margin:0;padding:10px;border-radius:10px;font-weight:600;white-space:normal}
+@media(max-width:400px){.import-actions{grid-template-columns:1fr}}

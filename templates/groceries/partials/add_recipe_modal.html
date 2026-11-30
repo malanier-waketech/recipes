@@ -1,0 +1,358 @@
+
+{% load crispy_forms_tags %}
+
+<div class="modal fade grocery-modal"
+     id="addRecipeGroceryModal"
+     tabindex="-1"
+     aria-labelledby="addRecipeGroceryLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered
+                modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <form method="POST"
+                  id="addRecipeGroceryForm"
+                  action="{% url 'groceries:grocery_add_recipe' recipe.pk %}">
+
+                {% csrf_token %}
+
+                <!-- Modal Header -->
+                <div class="modal-header">
+
+                    <div>
+
+                        <span class="dashboard-eyebrow">
+                            FROM RECIPE TO CART
+                        </span>
+
+                        <h2 class="modal-title"
+                            id="addRecipeGroceryLabel">
+
+                            Add to Grocery List
+
+                        </h2>
+
+                        <p class="grocery-modal-subtitle">
+                            Add ingredients from
+                            <strong>{{ recipe.title }}</strong>
+                            to your shopping list.
+                        </p>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+
+                <!-- Modal Body -->
+                <div class="modal-body">
+
+                    {% if not available_grocery_lists %}
+
+                        <!-- No Active Grocery Lists -->
+                        <div class="text-center py-4">
+
+                            <div class="grocery-empty-icon">
+                                &#128722;
+                            </div>
+
+                            <h4>No Active Grocery Lists</h4>
+
+                            <p class="text-muted">
+                                Create a grocery list before
+                                adding recipe ingredients.
+                            </p>
+
+                            <a href="{% url 'groceries:grocery_new' %}"
+                               class="btn register-button">
+
+                                + Create Grocery List
+
+                            </a>
+
+                        </div>
+
+                    {% elif not grocery_recipe_ingredients %}
+
+                        <!-- No Recipe Ingredients -->
+                        <div class="text-center py-4">
+
+                            <h4>No Ingredients Available</h4>
+
+                            <p class="text-muted">
+                                Add ingredients to this recipe
+                                before transferring them
+                                to a grocery list.
+                            </p>
+
+                        </div>
+
+                    {% else %}
+
+                        <!-- Select Grocery List -->
+                        <div class="mb-3">
+
+                            {{ grocery_form.grocery_list|as_crispy_field }}
+
+                        </div>
+
+                        <hr>
+
+                        <!-- Ingredient Selection Header -->
+                        <div class="d-flex justify-content-between
+                                    align-items-center
+                                    flex-wrap gap-2 mb-3">
+
+                            <h3 class="recipe-grocery-heading mb-0">
+                                Recipe Ingredients
+                            </h3>
+
+                            <button type="button"
+                                    class="btn btn-outline-primary btn-sm"
+                                    id="selectAllRecipeIngredients">
+
+                                Deselect All
+
+                            </button>
+
+                        </div>
+
+                        <p class="text-muted small">
+                            Uncheck ingredients you already have
+                            at home.
+                        </p>
+
+                        <!-- Ingredient Checklist -->
+                        <div class="recipe-grocery-ingredients">
+
+                            {% for item in grocery_recipe_ingredients %}
+
+                                <label class="recipe-grocery-item"
+                                       for="recipeIngredient{{ item.pk }}">
+
+                                    <input type="checkbox"
+                                           class="form-check-input recipe-ingredient-checkbox"
+                                           name="ingredients"
+                                           value="{{ item.pk }}"
+                                           id="recipeIngredient{{ item.pk }}"
+                                           checked>
+
+                                    <span class="recipe-grocery-item-name">
+
+                                        {{ item.ingredient.name }}
+
+                                    </span>
+
+                                    <span class="recipe-grocery-item-quantity">
+
+                                        {% if item.measurement %}
+                                            {{ item.measurement }}
+                                        {% elif item.quantity != None %}
+                                            {{ item.quantity|floatformat:"-3" }} {{ item.unit }}
+                                        {% else %}
+                                            Quantity unspecified
+                                        {% endif %}
+
+                                    </span>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Selection Counter -->
+                        <div class="recipe-grocery-selection-count mt-3"
+                             aria-live="polite">
+
+                            <strong id="selectedIngredientCount">
+                                {{ grocery_recipe_ingredients|length }}
+                            </strong>
+
+                            of {{ grocery_recipe_ingredients|length }}
+                            ingredients selected
+
+                        </div>
+
+                        <!-- Consolidation Option -->
+                        <div class="recipe-grocery-options mt-4">
+
+                            <div class="form-check">
+
+                                <input type="checkbox"
+                                       class="form-check-input"
+                                       name="combine_duplicates"
+                                       id="combineRecipeIngredients"
+                                       checked>
+
+                                <label class="form-check-label"
+                                       for="combineRecipeIngredients">
+
+                                    Combine matching ingredients
+
+                                </label>
+
+                            </div>
+
+                            <p class="small mb-0 mt-2">
+
+                                If an ingredient already exists
+                                on your grocery list with a
+                                matching measurement unit,
+                                its quantity will be increased.
+
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- Modal Footer -->
+                <div class="modal-footer recipe-grocery-modal-actions">
+
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    {% if available_grocery_lists and grocery_recipe_ingredients %}
+
+                        <button type="submit"
+                                class="btn register-button"
+                                id="addRecipeIngredientsButton">
+
+                            Add Ingredients to Grocery List
+
+                        </button>
+
+                    {% endif %}
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Recipe Ingredient Selection JavaScript -->
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById(
+        "addRecipeGroceryModal"
+    );
+
+    if (!modal) {
+        return;
+    }
+
+    const checkboxes = Array.from(
+        modal.querySelectorAll(
+            ".recipe-ingredient-checkbox"
+        )
+    );
+
+    const selectAllButton = document.getElementById(
+        "selectAllRecipeIngredients"
+    );
+
+    const selectedCount = document.getElementById(
+        "selectedIngredientCount"
+    );
+
+    const submitButton = document.getElementById(
+        "addRecipeIngredientsButton"
+    );
+
+    const groceryList = modal.querySelector(
+        'select[name="grocery_list"]'
+    );
+
+    if (!selectAllButton || !submitButton || !groceryList) {
+        return;
+    }
+
+
+    function updateSelection() {
+
+        const checkedCount = checkboxes.filter(
+            checkbox => checkbox.checked
+        ).length;
+
+        selectedCount.textContent = checkedCount;
+
+        selectAllButton.textContent =
+            checkedCount === checkboxes.length
+                ? "Deselect All"
+                : "Select All";
+
+        submitButton.disabled =
+            checkedCount === 0 || !groceryList.value;
+
+        submitButton.textContent =
+            `Add ${checkedCount} Ingredient` +
+            `${checkedCount === 1 ? "" : "s"} ` +
+            `to Grocery List`;
+
+    }
+
+
+    selectAllButton.addEventListener(
+        "click",
+        function () {
+
+            const allChecked = checkboxes.every(
+                checkbox => checkbox.checked
+            );
+
+            checkboxes.forEach(function (checkbox) {
+
+                checkbox.checked = !allChecked;
+
+            });
+
+            updateSelection();
+
+        }
+    );
+
+
+    checkboxes.forEach(function (checkbox) {
+
+        checkbox.addEventListener(
+            "change",
+            updateSelection
+        );
+
+    });
+
+
+    groceryList.addEventListener(
+        "change",
+        updateSelection
+    );
+
+
+    updateSelection();
+
+});
+
+</script>

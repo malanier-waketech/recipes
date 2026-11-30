@@ -1,0 +1,275 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    Print {{ grocery_list.name }} | Ctrl + Alt + Shop
+{% endblock title %}
+
+{% block extra_css %}
+    {{ block.super }}
+
+    <link rel="stylesheet"
+          href="{% static 'css/grocery_print.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+
+<div class="grocery-print-page">
+
+    <!-- Print Controls -->
+    <section class="grocery-print-controls no-print">
+
+        <span class="dashboard-eyebrow">
+            CTRL + ALT + SHOP
+        </span>
+
+        <h1>Print Grocery List</h1>
+
+        <p class="text-muted">
+            Customize your shopping checklist before printing.
+        </p>
+
+        <form method="get">
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+
+                    <div class="form-check">
+
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="include_purchased"
+                               value="1"
+                               id="includePurchased"
+                               {% if include_purchased %}checked{% endif %}>
+
+                        <label class="form-check-label"
+                               for="includePurchased">
+                            Include purchased items
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="form-check">
+
+                        <input type="hidden"
+                               name="include_notes"
+                               value="0">
+
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="include_notes"
+                               value="1"
+                               id="includeNotes"
+                               {% if include_notes %}checked{% endif %}>
+
+                        <label class="form-check-label"
+                               for="includeNotes">
+                            Include shopping notes
+                        </label>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="form-check">
+
+                        <input type="hidden"
+                               name="group_departments"
+                               value="0">
+
+                        <input type="checkbox"
+                               class="form-check-input"
+                               name="group_departments"
+                               value="1"
+                               id="groupDepartments"
+                               {% if group_departments %}checked{% endif %}>
+
+                        <label class="form-check-label"
+                               for="groupDepartments">
+                            Group by department
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="grocery-print-actions">
+
+                <button type="submit"
+                        class="btn btn-outline-primary">
+                    Update Preview
+                </button>
+
+                <button type="button"
+                        class="btn register-button"
+                        onclick="window.print()">
+                    Print / Save as PDF
+                </button>
+
+                <a href="{% url 'groceries:grocery_detail' grocery_list.pk %}"
+                   class="btn btn-outline-secondary">
+                    Back to Grocery List
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- Printable Grocery List -->
+    <article class="grocery-print-sheet">
+
+        <!-- Print Header -->
+        <header class="grocery-print-header">
+
+            <div class="grocery-print-brand">
+
+                <img src="{% static 'images/logo.png' %}"
+                     alt="Ctrl + Alt + Eat"
+                     class="grocery-print-logo">
+
+                <div>
+
+                    <h2>Ctrl + Alt + Shop</h2>
+
+                    <span>SHOP SMART. COOK HAPPY.</span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- Grocery List Information -->
+        <section class="grocery-print-information">
+
+            <h1>{{ grocery_list.name }}</h1>
+
+            {% if grocery_list.description %}
+
+                <p>
+                    {{ grocery_list.description|linebreaksbr }}
+                </p>
+
+            {% endif %}
+
+            <div class="grocery-print-meta">
+
+                <span>
+                    {{ print_date|date:"F j, Y" }}
+                </span>
+
+                <span>
+                    {{ print_item_count }}
+                    shopping item{{ print_item_count|pluralize }}
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- Grocery Items -->
+        {% for department in department_groups %}
+
+            <section class="grocery-print-department">
+
+                <h3>{{ department.name }}</h3>
+
+                {% for item in department.items %}
+
+                    <div class="grocery-print-item
+                                {% if item.is_purchased %}print-purchased{% endif %}">
+
+                        <!-- Printable Checkbox -->
+                        <span class="grocery-print-checkbox"
+                              aria-label="{% if item.is_purchased %}Purchased{% else %}Not purchased{% endif %}">
+
+                            {% if item.is_purchased %}
+                                &#10003;
+                            {% endif %}
+
+                        </span>
+
+
+                        <!-- Item Name and Notes -->
+                        <div class="grocery-print-item-info">
+
+                            <span class="grocery-print-item-name">
+                                {{ item.item_name }}
+                            </span>
+
+                            {% if include_notes and item.notes %}
+
+                                <span class="grocery-print-item-notes">
+                                    {{ item.notes }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- Quantity -->
+                        <span class="grocery-print-quantity">
+
+                            {{ item.display_quantity }}
+
+                        </span>
+
+                    </div>
+
+                {% endfor %}
+
+            </section>
+
+        {% empty %}
+
+            <div class="grocery-print-empty">
+
+                <p>No grocery items to print.</p>
+
+            </div>
+
+        {% endfor %}
+
+
+        <!-- Additional Handwritten Notes -->
+        <section class="grocery-print-notes">
+
+            <h3>Additional Shopping Notes</h3>
+
+            <div class="grocery-print-note-line"></div>
+            <div class="grocery-print-note-line"></div>
+            <div class="grocery-print-note-line"></div>
+
+        </section>
+
+
+        <!-- Print Footer -->
+        <footer class="grocery-print-footer">
+
+            Created with Ctrl + Alt + Eat |
+            Ctrl + Alt + Shop
+
+        </footer>
+
+    </article>
+
+</div>
+
+{% endblock content %}

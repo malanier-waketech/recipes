@@ -71,17 +71,17 @@
                     </p>
 
                     <form
-                        method="post"
+                        method="get"
                         action="{% url 'recipe_api_import' meal.idMeal %}"
                     >
 
-                        {% csrf_token %}
+                        
 
                         <button
                             type="submit"
                             class="btn btn-success w-100"
                         >
-                            Import Recipe
+                            Review & Import Recipe
                         </button>
 
                     </form>

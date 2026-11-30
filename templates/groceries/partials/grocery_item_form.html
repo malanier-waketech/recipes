@@ -1,0 +1,50 @@
+
+{% load crispy_forms_tags %}
+
+{{ form.non_field_errors }}
+
+<!-- Existing Ingredient -->
+<div class="row">
+    <div class="col-12">
+        {{ form.ingredient|as_crispy_field }}
+    </div>
+</div>
+
+<!-- Item Name -->
+<div class="row">
+    <div class="col-12">
+        {{ form.item_name|as_crispy_field }}
+    </div>
+</div>
+
+<!-- Quantity and Unit -->
+<div class="row g-3">
+
+    <div class="col-6">
+        {{ form.quantity|as_crispy_field }}
+    </div>
+
+    <div class="col-6">
+        {{ form.unit|as_crispy_field }}
+    </div>
+
+</div>
+
+<!-- Department -->
+<div class="row">
+    <div class="col-12">
+        {{ form.department|as_crispy_field }}
+    </div>
+</div>
+
+<!-- Notes -->
+<div class="row">
+    <div class="col-12">
+        {{ form.notes|as_crispy_field }}
+    </div>
+</div>
+
+<!-- Purchased Status -->
+<div class="grocery-modal-purchased">
+    {{ form.is_purchased|as_crispy_field }}
+</div>

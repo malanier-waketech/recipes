@@ -1,12 +1,202 @@
+
 {% extends "base.html" %}
-{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}
+    Delete Recipe | Ctrl + Alt + Eat
+{% endblock title %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet"
+          href="{% static 'css/recipe_delete.css' %}">
+{% endblock extra_css %}
 
 {% block content %}
-<h1>Delete</h1>
-<form action="" method="post">
-    {% csrf_token %}
-    <p>Are you sure you want to delete " {{recipe.title}}"?</p>
-    <p>Please be aware that this action is permanent and can not be undone!</p>
-    <button class = "btn btn-danger ms-2" type="submit">Confirm</button>
-</form>
+
+<div class="recipe-delete-page">
+
+    <section class="recipe-delete-card"
+             aria-labelledby="delete-recipe-heading">
+
+        <!-- Confirmation Header -->
+        <div class="recipe-delete-header">
+
+            <div class="recipe-delete-icon">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="34"
+                     height="34"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M3 6h18"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7
+                             a2 2 0 0 1-2-2V6"/>
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4
+                             a2 2 0 0 1 2 2v2"/>
+                    <line x1="10" y1="11" x2="10" y2="17"/>
+                    <line x1="14" y1="11" x2="14" y2="17"/>
+
+                </svg>
+
+            </div>
+
+            <span class="register-eyebrow">
+                MANAGE YOUR COOKBOOK
+            </span>
+
+            <h1 id="delete-recipe-heading">
+                Delete Recipe?
+            </h1>
+
+            <p>
+                Are you sure you want to remove this recipe
+                from your personal cookbook?
+            </p>
+
+        </div>
+
+
+        <!-- Recipe Summary -->
+        <div class="recipe-delete-summary">
+
+            {% if recipe.display_image_url %}
+
+                <img src="{{ recipe.display_image_url }}"
+                     alt="{{ recipe.title }}"
+                     class="recipe-delete-thumbnail">
+
+            {% else %}
+
+                <div class="recipe-delete-placeholder"
+                     aria-hidden="true">
+                    🍽️
+                </div>
+
+            {% endif %}
+
+            <div class="recipe-delete-information">
+
+                <h2>{{ recipe.title }}</h2>
+
+                <p>
+                    {{ recipe.category.name|default:"Uncategorized" }}
+                    &middot;
+                    {{ recipe.get_difficulty_display }}
+                </p>
+
+                <span>
+                    Recipe selected for deletion
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Permanent Deletion Warning -->
+        <div class="recipe-delete-warning">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="24"
+                 height="24"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M10.29 3.86L1.82 18
+                         a2 2 0 0 0 1.71 3h16.94
+                         a2 2 0 0 0 1.71-3L13.71 3.86
+                         a2 2 0 0 0-3.42 0z"/>
+
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+
+            </svg>
+
+            <div>
+
+                <strong>
+                    This action cannot be undone.
+                </strong>
+
+                <p>
+                    This recipe will be permanently removed
+                    from your personal cookbook.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Delete Confirmation Form -->
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="recipe-delete-actions">
+
+                <button type="submit"
+                        class="btn recipe-delete-confirm">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="18"
+                         height="18"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M3 6h18"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7
+                                 a2 2 0 0 1-2-2V6"/>
+                        <path d="M8 6V2h8v4"/>
+
+                    </svg>
+
+                    Yes, Delete Recipe
+
+                </button>
+
+                <a href="{% url 'recipe_detail' recipe.pk %}"
+                   class="btn recipe-delete-cancel">
+
+                    Cancel — Keep Recipe
+
+                </a>
+
+            </div>
+
+        </form>
+
+
+        <!-- Footer -->
+        <div class="recipe-delete-footer">
+
+            Good food. Great memories.
+            Your personal cookbook.
+
+        </div>
+
+    </section>
+
+</div>
+
 {% endblock content %}
+

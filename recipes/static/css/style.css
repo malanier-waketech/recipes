@@ -1,14 +1,10 @@
 /* Ctrl + Alt + Eat - shared application styles */
 
 body {
-    background-color: #f7f9fc;
-    color: #243044;
     font-family: Arial, Helvetica, sans-serif;
 }
 
 .navbar {
-    background-color: #fff !important;
-    border-bottom: 1px solid #e7ebf0;
     padding: 12px 20px;
 }
 
@@ -26,7 +22,6 @@ body {
 }
 
 .navbar .nav-link {
-    color: #243044;
     font-weight: 500;
     margin-right: 12px;
 }
@@ -51,16 +46,7 @@ main {
 }
 
 .dashboard-card {
-    background-color: #fff;
-    border: 1px solid #e7ebf0;
-    border-radius: 14px;
     padding: 24px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
-    transition: box-shadow 0.2s ease;
-}
-
-.dashboard-card:hover {
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
 }
 
 @media (max-width: 768px) {
@@ -71,16 +57,11 @@ main {
 /* Home dashboard */
 .home-dashboard { padding-bottom: 2rem; }
 .dashboard-hero {
-    background: linear-gradient(115deg, #edf5ff 0%, #f6fbf5 100%);
-    border: 1px solid #dce8f3;
-    border-radius: 18px;
     padding: clamp(1.5rem, 4vw, 3.5rem);
 }
 .dashboard-eyebrow {
-    color: #276a43;
     font-size: .8rem;
     font-weight: 700;
-    letter-spacing: .1em;
 }
 .dashboard-hero .lead { max-width: 680px; color: #425269; }
 .stat-card { text-align: center; }
@@ -128,7 +109,6 @@ main {
 .cookbook-card h2 a:hover { text-decoration: underline !important; }
 .cookbook-card summary { cursor: pointer; color: #425269; }
 
-
 /* ==========================================
    Guest Home Page Background
    ========================================== */
@@ -138,7 +118,6 @@ main {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    background-color: #eef2e8;
 
     min-height: 80vh;
     width: 100%;
@@ -156,17 +135,9 @@ main {
     max-width: 700px;
     padding: 45px 35px;
 
-    background-color: rgba(255, 255, 255, 0.85);
-    border-radius: 20px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
-}
-
-.guest-welcome-panel h1 {
-    color: #18334d;
 }
 
 .guest-welcome-panel .guest-intro {
-    color: #475569;
     max-width: 550px;
     line-height: 1.7;
 }
@@ -182,7 +153,6 @@ main {
         padding: 30px 20px;
     }
 }
-
 
 /* Recipe photo upload and edit preview */
 .recipe-edit-preview {
@@ -237,7 +207,6 @@ input[type="file"] { cursor: pointer; }
         margin-top: 0;
     }
 }
-
 
 /* ==========================================
    Registration Page - Cookbook Inspired
@@ -488,7 +457,6 @@ input[type="file"] { cursor: pointer; }
     }
 }
 
-
 /* ==========================================
    Login Page - Cookbook Inspired
    ========================================== */
@@ -642,7 +610,6 @@ input[type="file"] { cursor: pointer; }
         margin-bottom: 20px;
     }
 }
-
 
 /* ==========================================
    Ctrl + Alt + Eat - Application Color Theme
@@ -958,7 +925,6 @@ hr {
     border-color: var(--theme-accent);
 }
 
-
 /* ==========================================
    Password Change Page
    ========================================== */
@@ -1112,7 +1078,6 @@ hr {
     }
 }
 
-
 /* ==========================================
    Forgot Password Page
    ========================================== */
@@ -1163,7 +1128,6 @@ hr {
         font-size: 1.6rem;
     }
 }
-
 
 /* ==========================================
    Password Reset Confirm Page
@@ -1246,7 +1210,6 @@ hr {
     }
 }
 
-
 /* ==========================================
    Password Reset Complete Page
    ========================================== */
@@ -1328,4 +1291,1272 @@ hr {
     .password-complete-quote {
         font-size: 1rem;
     }
+}
+
+/* ==========================================
+   Grocery List Navigation
+   ========================================== */
+
+.grocery-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.grocery-nav-link svg {
+    flex-shrink: 0;
+    color: var(--theme-primary, #38634a);
+}
+
+.grocery-nav-link.active {
+    background-color: var(--theme-sage, #e8eee3);
+    color: var(--theme-primary-dark, #294c38);
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* ==========================================
+   Grocery Dashboard
+   ========================================== */
+
+.grocery-dashboard {
+    padding-bottom: 40px;
+}
+
+/* Dashboard Hero */
+.grocery-hero {
+    background: linear-gradient(
+        135deg,
+        #e8eee3 0%,
+        #f7f5ed 55%,
+        #dce7d7 100%
+    );
+
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 24px;
+    padding: 40px;
+}
+
+.grocery-hero h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+.grocery-hero p {
+    color: var(--theme-muted, #596958);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    max-width: 700px;
+    margin-bottom: 0;
+}
+
+/* ==========================================
+   Grocery Statistics
+   ========================================== */
+
+.grocery-stat-card {
+    background-color: #ffffff;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 16px;
+    padding: 24px;
+    height: 100%;
+    box-shadow: 0 5px 15px rgba(41, 76, 56, 0.05);
+}
+
+.grocery-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    background-color: var(--theme-sage, #e8eee3);
+    color: var(--theme-primary, #38634a);
+    border-radius: 12px;
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+}
+
+.grocery-stat-card h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--theme-primary-dark, #294c38);
+    margin-bottom: 5px;
+}
+
+.grocery-stat-card p {
+    color: var(--theme-muted, #596958);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+/* ==========================================
+   Grocery Empty State
+   ========================================== */
+
+.grocery-empty-state {
+    background-color: #ffffff;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 20px;
+    padding: 50px 25px;
+    box-shadow: 0 8px 25px rgba(41, 76, 56, 0.05);
+}
+
+.grocery-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 25px;
+    background-color: var(--theme-sage, #e8eee3);
+    color: var(--theme-primary, #38634a);
+    border-radius: 50%;
+}
+
+.grocery-empty-state h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.grocery-empty-state p {
+    max-width: 550px;
+    margin: 15px auto 25px;
+    color: var(--theme-muted, #596958);
+    line-height: 1.7;
+}
+
+/* ==========================================
+   Grocery Feature Cards
+   ========================================== */
+
+.grocery-feature-card {
+    background-color: var(--theme-cream, #f7f5ed);
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 16px;
+    padding: 25px;
+    text-align: center;
+    height: 100%;
+}
+
+.grocery-feature-icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+}
+
+.grocery-feature-card h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--theme-primary-dark, #294c38);
+}
+
+.grocery-feature-card p {
+    color: var(--theme-muted, #596958);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+/* ==========================================
+   Mobile Responsiveness
+   ========================================== */
+
+@media (max-width: 576px) {
+
+    .grocery-hero {
+        padding: 25px;
+        border-radius: 16px;
+    }
+
+    .grocery-hero h1 {
+        font-size: 1.9rem;
+    }
+
+    .grocery-hero p {
+        font-size: 0.95rem;
+    }
+
+    .grocery-empty-state {
+        padding: 30px 20px;
+    }
+
+    .grocery-empty-state h2 {
+        font-size: 1.5rem;
+    }
+
+    .grocery-stat-card {
+        padding: 20px;
+    }
+}
+
+/* ==========================================
+   Grocery List Section Titles
+   ========================================== */
+
+.grocery-section-title {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* ==========================================
+   Grocery List Cards
+   ========================================== */
+
+.grocery-list-card {
+    background-color: #ffffff;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 18px;
+    padding: 25px;
+    height: 100%;
+    box-shadow: 0 5px 18px rgba(41, 76, 56, 0.06);
+}
+
+.grocery-list-card h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.grocery-list-card h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.grocery-list-card h3 a:hover {
+    color: var(--theme-primary, #38634a);
+    text-decoration: underline;
+}
+
+.grocery-list-card p {
+    color: var(--theme-muted, #596958);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.grocery-list-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    background-color: var(--theme-sage, #e8eee3);
+    border-radius: 12px;
+    font-size: 1.5rem;
+}
+
+/* ==========================================
+   Grocery List Status
+   ========================================== */
+
+.grocery-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.grocery-status-active {
+    background-color: #e8eee3;
+    color: #38634a;
+}
+
+.grocery-status-inactive {
+    background-color: #eeeeee;
+    color: #6c757d;
+}
+
+/* ==========================================
+   Shopping Progress
+   ========================================== */
+
+.grocery-progress-section {
+    margin: 25px 0 15px;
+    font-size: 0.85rem;
+    color: var(--theme-muted, #596958);
+}
+
+.grocery-progress-section strong {
+    color: var(--theme-primary, #38634a);
+}
+
+.grocery-progress {
+    height: 9px;
+    background-color: var(--theme-sage, #e8eee3);
+    border-radius: 20px;
+}
+
+.grocery-progress .progress-bar {
+    background-color: var(--theme-primary, #38634a);
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.grocery-list-date {
+    color: var(--theme-muted, #596958);
+    font-size: 0.8rem;
+    margin-bottom: 20px;
+}
+
+.grocery-card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid var(--theme-border, #d6dfd2);
+}
+
+/* ==========================================
+   Grocery List Forms
+   ========================================== */
+
+.grocery-form-page {
+    background: linear-gradient(
+        135deg,
+        #e8eee3 0%,
+        #f7f5ed 55%,
+        #dce7d7 100%
+    );
+    min-height: 75vh;
+    border-radius: 24px;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.grocery-form-card {
+    width: 100%;
+    max-width: 600px;
+    background-color: #ffffff;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 15px 45px rgba(41, 76, 56, 0.10);
+}
+
+.grocery-form-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 75px;
+    height: 75px;
+    background-color: var(--theme-sage, #e8eee3);
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    font-size: 2rem;
+    color: var(--theme-primary, #38634a);
+}
+
+.grocery-form-header h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+.grocery-form-header p {
+    color: var(--theme-muted, #596958);
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+.grocery-form-card .form-label {
+    color: var(--theme-text, #344b38);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.grocery-form-card .form-control,
+.grocery-form-card .form-select {
+    background-color: #fafbf8;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 10px;
+    padding: 12px 15px;
+}
+
+.grocery-form-card .form-control:focus,
+.grocery-form-card .form-select:focus {
+    background-color: #ffffff;
+    border-color: var(--theme-accent, #8ca783);
+    box-shadow: 0 0 0 4px rgba(140, 167, 131, 0.15);
+}
+
+.grocery-form-card .form-check-input:checked {
+    background-color: var(--theme-primary, #38634a);
+    border-color: var(--theme-primary, #38634a);
+}
+
+.grocery-form-card .form-text {
+    color: var(--theme-muted, #596958);
+    font-size: 0.8rem;
+}
+
+.grocery-form-card .btn {
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+/* ==========================================
+   Grocery Items Table
+   ========================================== */
+
+.grocery-items-table thead th {
+    background-color: #f4f7f0;
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 14px;
+}
+
+.grocery-items-table tbody td {
+    padding: 14px;
+    color: var(--theme-text, #344b38);
+    font-size: 0.9rem;
+    border-color: var(--theme-border, #d6dfd2);
+}
+
+.grocery-item-purchased .grocery-item-name {
+    text-decoration: line-through;
+    color: #879184;
+}
+
+.grocery-purchased-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background-color: var(--theme-sage, #e8eee3);
+    color: var(--theme-primary, #38634a);
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.grocery-pending-icon {
+    font-size: 1.5rem;
+    color: var(--theme-accent, #8ca783);
+}
+
+/* ==========================================
+   Delete Grocery List
+   ========================================== */
+
+.grocery-delete-icon {
+    background-color: #fbe9e7;
+    color: #b74b4b;
+}
+
+.grocery-delete-summary {
+    background-color: var(--theme-cream, #f7f5ed);
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.grocery-delete-summary h4 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.grocery-delete-summary p {
+    color: var(--theme-muted, #596958);
+    font-size: 0.9rem;
+}
+
+.grocery-delete-button {
+    background-color: #b74b4b;
+    border-color: #b74b4b;
+}
+
+.grocery-delete-button:hover {
+    background-color: #963b3b;
+    border-color: #963b3b;
+}
+
+/* ==========================================
+   Grocery CRUD Mobile Responsiveness
+   ========================================== */
+
+@media (max-width: 576px) {
+
+    .grocery-form-page {
+        padding: 20px 12px;
+        border-radius: 16px;
+    }
+
+    .grocery-form-card {
+        padding: 25px 20px;
+    }
+
+    .grocery-form-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .grocery-list-card {
+        padding: 18px;
+    }
+
+    .grocery-card-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .grocery-card-actions > .d-flex > .btn {
+        flex: 1;
+    }
+
+    .grocery-section-title {
+        font-size: 1.3rem;
+    }
+
+    .grocery-items-table {
+        min-width: 550px;
+    }
+}
+
+/* ==========================================
+   Interactive Grocery List
+   ========================================== */
+
+.grocery-progress-card {
+    height: auto;
+}
+
+.grocery-progress-value {
+    color: var(--theme-primary, #38634a);
+    font-size: 1.2rem;
+}
+
+/* ==========================================
+   Shopping Toolbar
+   ========================================== */
+
+.grocery-shopping-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.grocery-toolbar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.grocery-toolbar-actions .form-check {
+    margin-bottom: 0;
+}
+
+.grocery-toolbar-actions .form-check-label {
+    color: var(--theme-muted, #596958);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.grocery-toolbar-actions .form-check-input:checked {
+    background-color: var(--theme-primary, #38634a);
+    border-color: var(--theme-primary, #38634a);
+}
+
+/* ==========================================
+   Grocery Department Cards
+   ========================================== */
+
+.grocery-department-card {
+    background-color: #ffffff;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(41, 76, 56, 0.04);
+}
+
+.grocery-department-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 18px 22px;
+    background-color: #f4f7f0;
+    border-bottom: 1px solid var(--theme-border, #d6dfd2);
+}
+
+.grocery-department-header h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.grocery-department-icon {
+    font-size: 1.1rem;
+}
+
+.grocery-department-count {
+    font-size: 0.8rem;
+    color: var(--theme-muted, #596958);
+}
+
+/* ==========================================
+   Grocery Item Rows
+   ========================================== */
+
+.grocery-item-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 22px;
+    border-bottom: 1px solid #edf0eb;
+    transition: background-color 0.2s ease;
+}
+
+.grocery-item-row:last-child {
+    border-bottom: none;
+}
+
+.grocery-item-row:hover {
+    background-color: #fafbf8;
+}
+
+.grocery-check-form {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.grocery-item-checkbox {
+    width: 23px;
+    height: 23px;
+    margin: 0;
+    cursor: pointer;
+    border: 2px solid var(--theme-accent, #8ca783);
+    border-radius: 6px;
+}
+
+.grocery-item-checkbox:checked {
+    background-color: var(--theme-primary, #38634a);
+    border-color: var(--theme-primary, #38634a);
+}
+
+.grocery-item-checkbox:focus {
+    box-shadow: 0 0 0 4px rgba(140, 167, 131, 0.15);
+}
+
+.grocery-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.grocery-item-name {
+    font-weight: 600;
+    color: var(--theme-text, #344b38);
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.grocery-item-notes {
+    color: var(--theme-muted, #596958);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.grocery-item-quantity {
+    background-color: var(--theme-cream, #f7f5ed);
+    color: var(--theme-primary-dark, #294c38);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* ==========================================
+   Purchased Item Styling
+   ========================================== */
+
+.grocery-item-purchased {
+    background-color: #fafbf8;
+}
+
+.grocery-item-purchased .grocery-item-name {
+    text-decoration: line-through;
+    color: #879184;
+}
+
+.grocery-item-purchased .grocery-item-quantity {
+    text-decoration: line-through;
+    color: #879184;
+}
+
+.grocery-item-purchased .grocery-item-notes {
+    color: #879184;
+}
+
+/* ==========================================
+   Grocery Item Action Buttons
+   ========================================== */
+
+.grocery-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.grocery-action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background-color: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.grocery-action-edit {
+    color: var(--theme-primary, #38634a);
+}
+
+.grocery-action-edit:hover {
+    background-color: var(--theme-sage, #e8eee3);
+    border-color: var(--theme-border, #d6dfd2);
+}
+
+.grocery-action-delete {
+    color: #b74b4b;
+}
+
+.grocery-action-delete:hover {
+    background-color: #fbe9e7;
+    border-color: #f0ceca;
+}
+
+.grocery-action-button:focus-visible {
+    outline: 2px solid var(--theme-primary, #38634a);
+    outline-offset: 2px;
+}
+
+/* ==========================================
+   Grocery Item Modals
+   ========================================== */
+
+.grocery-modal .modal-content {
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(41, 76, 56, 0.15);
+}
+
+.grocery-modal .modal-header {
+    background: linear-gradient(
+        135deg,
+        #e8eee3 0%,
+        #f7f5ed 100%
+    );
+    border-bottom: 1px solid var(--theme-border, #d6dfd2);
+    padding: 24px;
+    align-items: flex-start;
+}
+
+.grocery-modal .modal-title {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+.grocery-modal-subtitle {
+    color: var(--theme-muted, #596958);
+    font-size: 0.85rem;
+    margin: 8px 0 0;
+}
+
+.grocery-modal .modal-body {
+    padding: 24px;
+}
+
+.grocery-modal .modal-footer {
+    background-color: #fafbf8;
+    border-top: 1px solid var(--theme-border, #d6dfd2);
+    padding: 18px 24px;
+}
+
+/* Keep the form scrollable on smaller screens. */
+.grocery-modal .modal-content > form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 100%;
+}
+
+.grocery-modal .modal-body {
+    overflow-y: auto;
+}
+
+.grocery-modal .modal-header,
+.grocery-modal .modal-footer {
+    flex-shrink: 0;
+}
+
+.grocery-modal .form-label {
+    color: var(--theme-text, #344b38);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.grocery-modal .form-control,
+.grocery-modal .form-select {
+    background-color: #fafbf8;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 10px;
+    padding: 11px 14px;
+}
+
+.grocery-modal .form-control:focus,
+.grocery-modal .form-select:focus {
+    background-color: #ffffff;
+    border-color: var(--theme-accent, #8ca783);
+    box-shadow: 0 0 0 4px rgba(140, 167, 131, 0.15);
+}
+
+.grocery-modal .form-text {
+    color: var(--theme-muted, #596958);
+    font-size: 0.8rem;
+}
+
+.grocery-modal .btn {
+    border-radius: 9px;
+    font-weight: 600;
+    padding: 10px 18px;
+}
+
+.grocery-modal-purchased {
+    background-color: #f4f7f0;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.grocery-modal-purchased .mb-3 {
+    margin-bottom: 0 !important;
+}
+
+.grocery-modal-purchased .form-check-input:checked {
+    background-color: var(--theme-primary, #38634a);
+    border-color: var(--theme-primary, #38634a);
+}
+
+/* ==========================================
+   Mobile Grocery Shopping
+   ========================================== */
+
+@media (max-width: 576px) {
+
+    .grocery-shopping-toolbar {
+        align-items: flex-start;
+    }
+
+    .grocery-toolbar-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .grocery-department-header {
+        padding: 15px;
+    }
+
+    .grocery-department-header h3 {
+        font-size: 1rem;
+    }
+
+    .grocery-department-count {
+        font-size: 0.7rem;
+    }
+
+    .grocery-item-row {
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        gap: 10px;
+        padding: 14px;
+    }
+
+    .grocery-item-checkbox {
+        width: 22px;
+        height: 22px;
+    }
+
+    .grocery-item-quantity {
+        font-size: 0.75rem;
+        padding: 5px 8px;
+    }
+
+    .grocery-item-actions {
+        grid-column: 2 / -1;
+        justify-content: flex-end;
+    }
+
+    .grocery-action-button {
+        width: 40px;
+        height: 40px;
+    }
+
+    .grocery-modal .modal-header,
+    .grocery-modal .modal-body {
+        padding: 18px;
+    }
+
+    .grocery-modal .modal-footer {
+        padding: 15px;
+    }
+
+    .grocery-modal .modal-title {
+        font-size: 1.3rem;
+    }
+}
+
+/* ==========================================
+   Recipe to Grocery List Integration
+   ========================================== */
+
+.recipe-grocery-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.recipe-grocery-button svg {
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   Recipe Grocery Modal Headings
+   ========================================== */
+
+.recipe-grocery-heading {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+/* ==========================================
+   Recipe Ingredient Selection
+   ========================================== */
+
+.recipe-grocery-ingredients {
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: #ffffff;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.recipe-grocery-item {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border-bottom: 1px solid #edf0eb;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.recipe-grocery-item:last-child {
+    border-bottom: none;
+}
+
+.recipe-grocery-item:hover {
+    background-color: #f4f7f0;
+}
+
+.recipe-grocery-item .form-check-input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    cursor: pointer;
+    border-color: var(--theme-accent, #8ca783);
+}
+
+.recipe-grocery-item .form-check-input:checked {
+    background-color: var(--theme-primary, #38634a);
+    border-color: var(--theme-primary, #38634a);
+}
+
+.recipe-grocery-item .form-check-input:focus {
+    box-shadow: 0 0 0 4px rgba(140, 167, 131, 0.15);
+}
+
+.recipe-grocery-item-name {
+    color: var(--theme-text, #344b38);
+    font-size: 0.9rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.recipe-grocery-item-quantity {
+    background-color: var(--theme-cream, #f7f5ed);
+    color: var(--theme-primary-dark, #294c38);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* ==========================================
+   Ingredient Selection Counter
+   ========================================== */
+
+.recipe-grocery-selection-count {
+    color: var(--theme-muted, #596958);
+    font-size: 0.85rem;
+}
+
+.recipe-grocery-selection-count strong {
+    color: var(--theme-primary, #38634a);
+}
+
+/* ==========================================
+   Consolidation Options
+   ========================================== */
+
+.recipe-grocery-options {
+    background-color: #f4f7f0;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.recipe-grocery-options .form-check-label {
+    color: var(--theme-primary-dark, #294c38);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.recipe-grocery-options p {
+    color: var(--theme-muted, #596958);
+    line-height: 1.6;
+}
+
+.recipe-grocery-options .form-check-input:checked {
+    background-color: var(--theme-primary, #38634a);
+    border-color: var(--theme-primary, #38634a);
+}
+
+/* ==========================================
+   Mobile Responsiveness
+   ========================================== */
+
+@media (max-width: 576px) {
+
+    .recipe-grocery-button {
+        width: 100%;
+    }
+
+    .recipe-grocery-item {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .recipe-grocery-item-name {
+        font-size: 0.85rem;
+    }
+
+    .recipe-grocery-item-quantity {
+        font-size: 0.75rem;
+        padding: 5px 8px;
+    }
+
+    .recipe-grocery-ingredients {
+        max-height: 260px;
+    }
+
+    #addRecipeGroceryModal .modal-footer .btn {
+        width: 100%;
+    }
+}
+
+.grocery-print-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* ==========================================
+   Grocery List Header - Uniform Action Buttons
+   ========================================== */
+
+.grocery-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.grocery-header-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 200px;
+    height: 52px;
+
+    padding: 12px 16px;
+    margin: 0;
+
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.grocery-header-actions .btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 576px) {
+    .grocery-header-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .grocery-header-actions .btn {
+        width: 100%;
+        height: 52px;
+    }
+}
+
+
+/* ==========================================
+   Add to Grocery List - Uniform Modal Buttons
+   ========================================== */
+
+#addRecipeGroceryModal .recipe-grocery-modal-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+    padding: 20px;
+}
+
+#addRecipeGroceryModal .recipe-grocery-modal-actions > .btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 100% !important;
+    min-height: 52px !important;
+    height: 100%;
+
+    box-sizing: border-box;
+    padding: 12px 10px !important;
+    margin: 0 !important;
+
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+}
+
+/* Preserve disabled button appearance */
+
+#addRecipeGroceryModal .recipe-grocery-modal-actions .btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 400px) {
+    #addRecipeGroceryModal .recipe-grocery-modal-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================
+   Navigation - Active Page Highlighting
+   ========================================== */
+
+.navbar .navbar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Hover state */
+
+.navbar .navbar-nav .nav-link:hover {
+    background-color: var(--theme-cream);
+    color: var(--theme-primary-dark);
+}
+
+/* Active page */
+
+.navbar .navbar-nav .nav-link.active,
+.navbar .navbar-nav .nav-link.active:hover {
+    background-color: var(--theme-sage);
+    color: var(--theme-primary-dark);
+    font-weight: 600;
+}
+
+/* Active navigation icons */
+
+.navbar .navbar-nav .nav-link.active svg {
+    color: var(--theme-primary);
+}
+
+/* Keyboard accessibility */
+
+.navbar .navbar-nav .nav-link:focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 2px;
 }

@@ -1,0 +1,239 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Grocery Lists | Ctrl + Alt + Eat{% endblock title %}
+
+{% block content %}
+
+<div class="grocery-dashboard">
+
+    <!-- Dashboard Header -->
+    <section class="grocery-hero">
+
+        <span class="dashboard-eyebrow">
+            SHOP SMART. COOK HAPPY.
+        </span>
+
+        <h1>Ctrl + Alt + Shop</h1>
+
+        <p>
+            From your favorite recipes to your shopping cart.
+            Everything you need, all in one place.
+        </p>
+
+        <a href="{% url 'groceries:grocery_new' %}"
+           class="btn register-button mt-4">
+
+            + Create Grocery List
+
+        </a>
+
+    </section>
+
+    <!-- Grocery Statistics -->
+    <section class="row g-3 my-4">
+
+        <div class="col-12 col-md-4">
+            <div class="grocery-stat-card">
+                <span class="grocery-stat-icon">
+                    &#128203;
+                </span>
+                <h2>{{ total_lists }}</h2>
+                <p>Grocery Lists</p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="grocery-stat-card">
+                <span class="grocery-stat-icon">
+                    &#128722;
+                </span>
+                <h2>{{ remaining_items }}</h2>
+                <p>Items to Purchase</p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="grocery-stat-card">
+                <span class="grocery-stat-icon">
+                    &#10003;
+                </span>
+                <h2>{{ purchased_items }}</h2>
+                <p>Purchased Items</p>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Grocery List Heading -->
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-2 mb-3">
+
+        <h2 class="grocery-section-title mb-0">
+            My Grocery Lists
+        </h2>
+
+        <span class="text-muted">
+            {{ total_lists }} saved list{{ total_lists|pluralize }}
+        </span>
+
+    </div>
+
+    <!-- Grocery List Cards -->
+    {% if grocery_lists %}
+
+        <div class="row g-4">
+
+            {% for grocery_list in grocery_lists %}
+
+                <div class="col-12 col-lg-6">
+
+                    <article class="grocery-list-card">
+
+                        <!-- Card Header -->
+                        <div class="d-flex align-items-start gap-3">
+
+                            <div class="grocery-list-icon">
+                                &#128722;
+                            </div>
+
+                            <div class="flex-grow-1">
+
+                                <h3>
+                                    <a href="{% url 'groceries:grocery_detail' grocery_list.pk %}">
+                                        {{ grocery_list.name }}
+                                    </a>
+                                </h3>
+
+                                {% if grocery_list.description %}
+                                    <p>
+                                        {{ grocery_list.description|truncatechars:120 }}
+                                    </p>
+                                {% else %}
+                                    <p>No description provided.</p>
+                                {% endif %}
+
+                            </div>
+
+                            {% if grocery_list.is_active %}
+                                <span class="grocery-status grocery-status-active">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="grocery-status grocery-status-inactive">
+                                    Inactive
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <!-- Shopping Progress -->
+                        <div class="grocery-progress-section">
+
+                            <div class="d-flex justify-content-between mb-2">
+
+                                <span>
+                                    {{ grocery_list.purchased_count }}
+                                    of {{ grocery_list.item_count }}
+                                    items purchased
+                                </span>
+
+                                <strong>
+                                    {{ grocery_list.progress_percentage }}%
+                                </strong>
+
+                            </div>
+
+                            <div class="progress grocery-progress"
+                                 role="progressbar"
+                                 aria-label="Shopping progress"
+                                 aria-valuenow="{{ grocery_list.progress_percentage }}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+
+                                <div class="progress-bar"
+                                     style="width: {{ grocery_list.progress_percentage }}%">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Last Updated -->
+                        <div class="grocery-list-date">
+
+                            Last updated:
+                            {{ grocery_list.updated_at|date:"M d, Y" }}
+
+                        </div>
+
+                        <!-- Card Actions -->
+                        <div class="grocery-card-actions">
+
+                            <a href="{% url 'groceries:grocery_detail' grocery_list.pk %}"
+                               class="btn register-button">
+
+                                View Grocery List
+
+                            </a>
+                            <p></p>
+
+                            <div class="d-flex gap-2">
+
+                                <a href="{% url 'groceries:grocery_edit' grocery_list.pk %}"
+                                   class="btn btn-outline-primary btn-sm">
+
+                                    Edit
+
+                                </a>
+
+                                <a href="{% url 'groceries:grocery_delete' grocery_list.pk %}"
+                                   class="btn btn-outline-danger btn-sm">
+
+                                    Delete
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <!-- Empty State -->
+        <section class="grocery-empty-state text-center">
+
+            <div class="grocery-empty-icon">
+                &#128722;
+            </div>
+
+            <h2>Your Shopping Cart Awaits!</h2>
+
+            <p>
+                You haven't created any grocery lists yet.
+                Create your first list and start planning
+                your next delicious meal.
+            </p>
+
+            <a href="{% url 'groceries:grocery_new' %}"
+               class="btn register-button">
+
+                + Create Your First Grocery List
+
+            </a>
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock content %}

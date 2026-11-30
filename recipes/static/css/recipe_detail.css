@@ -12,3 +12,49 @@
 .recipe-detail .detail-steps li {counter-increment:step; display:flex; gap:1rem; padding:1rem 0; border-bottom:1px solid #e7ebf0; overflow-wrap:anywhere;}
 .recipe-detail .detail-steps li::before {content:counter(step); flex:0 0 2rem; height:2rem; display:grid; place-items:center; border-radius:50%; background:#1769d1; color:white; font-weight:bold;}
 .recipe-detail .detail-comment {padding:1rem 0; border-bottom:1px solid #e7ebf0; overflow-wrap:anywhere;}
+
+
+/* ==========================================
+   Recipe Detail - Uniform Action Buttons
+   ========================================== */
+
+.recipe-detail .recipe-header-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 24px;
+    width: 100%;
+}
+
+.recipe-detail .recipe-header-actions > .btn {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    box-sizing: border-box;
+    padding: 10px 8px !important;
+    margin: 0 !important;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+    gap: 6px;
+}
+
+.recipe-detail .recipe-header-actions .btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* Mobile and smaller screens */
+@media (max-width: 991px) {
+    .recipe-detail .recipe-header-actions {
+        grid-template-columns: 1fr;
+    }
+}

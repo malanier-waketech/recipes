@@ -1,0 +1,450 @@
+
+/* ==========================================
+   Printable Grocery List
+   Ctrl + Alt + Shop
+   ========================================== */
+
+.grocery-print-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+}
+
+
+/* Print Button */
+
+.grocery-print-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+
+/* Print Controls */
+
+.grocery-print-controls {
+    background: linear-gradient(
+        135deg,
+        #e8eee3,
+        #f7f5ed,
+        #dce7d7
+    );
+
+    border: 1px solid #d6dfd2;
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.grocery-print-controls h1 {
+    font-family: Georgia, serif;
+    color: #294c38;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.grocery-print-controls .form-check-input:checked {
+    background-color: #38634a;
+    border-color: #38634a;
+}
+
+
+/* Printable Paper */
+
+.grocery-print-sheet {
+    background: #ffffff;
+    color: #222222;
+    border: 1px solid #d6dfd2;
+    border-radius: 8px;
+    padding: 40px;
+    max-width: 816px;
+    margin: 0 auto;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* Printable Header */
+
+.grocery-print-header {
+    border-bottom: 2px solid #38634a;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+}
+
+.grocery-print-brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.grocery-print-logo {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+}
+
+.grocery-print-brand h2 {
+    font-family: Georgia, serif;
+    color: #294c38;
+    font-size: 1.8rem;
+    margin: 0;
+}
+
+.grocery-print-brand span {
+    color: #596958;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+}
+
+
+/* Grocery List Information */
+
+.grocery-print-information {
+    margin-bottom: 25px;
+}
+
+.grocery-print-information h1 {
+    font-family: Georgia, serif;
+    color: #222222;
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+}
+
+.grocery-print-information p {
+    font-size: 0.95rem;
+    color: #555555;
+}
+
+.grocery-print-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: #555555;
+}
+
+
+/* Store Departments */
+
+.grocery-print-department {
+    margin-bottom: 22px;
+}
+
+.grocery-print-department h3 {
+    background-color: #e8eee3;
+    color: #294c38;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 9px 12px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+}
+
+
+/* Grocery Items */
+
+.grocery-print-item {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+
+    padding: 10px 5px;
+    border-bottom: 1px solid #e4e4e4;
+}
+
+.grocery-print-checkbox {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #333333;
+    border-radius: 2px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 12px;
+    line-height: 1;
+    margin-top: 3px;
+}
+
+.grocery-print-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.grocery-print-item-name {
+    font-size: 0.95rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.grocery-print-item-notes {
+    font-size: 0.8rem;
+    color: #666666;
+    overflow-wrap: anywhere;
+}
+
+.grocery-print-quantity {
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+.print-purchased .grocery-print-item-name {
+    text-decoration: line-through;
+    color: #777777;
+}
+
+
+/* Additional Notes */
+
+.grocery-print-notes {
+    margin-top: 30px;
+}
+
+.grocery-print-notes h3 {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.grocery-print-note-line {
+    height: 28px;
+    border-bottom: 1px solid #cccccc;
+}
+
+
+/* Footer */
+
+.grocery-print-footer {
+    border-top: 1px solid #38634a;
+    margin-top: 30px;
+    padding-top: 12px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: #666666;
+}
+
+.grocery-print-empty {
+    text-align: center;
+    padding: 25px;
+}
+
+
+/* ==========================================
+   Mobile Screen Preview
+   ========================================== */
+
+@media screen and (max-width: 576px) {
+
+    .grocery-print-controls {
+        padding: 20px;
+    }
+
+    .grocery-print-sheet {
+        padding: 20px;
+    }
+
+    .grocery-print-brand h2 {
+        font-size: 1.4rem;
+    }
+
+    .grocery-print-logo {
+        width: 55px;
+        height: 55px;
+    }
+
+    .grocery-print-meta {
+        flex-direction: column;
+    }
+
+    .grocery-print-item {
+        gap: 8px;
+    }
+}
+
+
+/* ==========================================
+   Physical Printing
+   ========================================== */
+
+@page {
+    size: letter portrait;
+    margin: 0.5in;
+}
+
+@media print {
+
+    html,
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Hide everything except the printable sheet */
+
+    body * {
+        visibility: hidden;
+    }
+
+    .grocery-print-sheet,
+    .grocery-print-sheet * {
+        visibility: visible;
+    }
+
+    .no-print,
+    nav,
+    .navbar,
+    .alert,
+    .modal,
+    .modal-backdrop {
+        display: none !important;
+    }
+
+    .grocery-print-page {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+    }
+
+    .grocery-print-sheet {
+        position: absolute;
+        left: 0;
+        top: 0;
+
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+
+        font-size: 10pt;
+
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .grocery-print-brand h2 {
+        font-size: 18pt;
+    }
+
+    .grocery-print-information h1 {
+        font-size: 16pt;
+    }
+
+    .grocery-print-logo {
+        width: 55px;
+        height: 55px;
+    }
+
+    .grocery-print-department h3 {
+        background: #eeeeee !important;
+        color: #000000 !important;
+        border-bottom: 1px solid #999999;
+
+        font-size: 11pt;
+
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    .grocery-print-item {
+        padding: 7px 3px;
+
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .grocery-print-item-name,
+    .grocery-print-quantity {
+        font-size: 10pt;
+    }
+
+    .grocery-print-item-notes {
+        font-size: 9pt;
+    }
+
+    .grocery-print-notes,
+    .grocery-print-header,
+    .grocery-print-information,
+    .grocery-print-footer {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .grocery-print-note-line {
+        height: 24px;
+    }
+
+    .grocery-print-footer {
+        font-size: 8pt;
+    }
+}
+
+
+/* ==========================================
+   Print Preview - Uniform Action Buttons
+   ========================================== */
+
+.grocery-print-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.grocery-print-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 200px;
+    height: 52px;
+
+    padding: 12px 16px;
+    margin: 0;
+
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Mobile responsiveness */
+
+@media screen and (max-width: 576px) {
+
+    .grocery-print-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .grocery-print-actions .btn {
+        width: 100%;
+        height: 52px;
+    }
+}
+
+/* Hide action buttons when printing */
+
+@media print {
+
+    .grocery-print-actions {
+        display: none !important;
+    }
+}

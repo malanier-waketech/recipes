@@ -1,0 +1,923 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ grocery_list.name }} | Ctrl + Alt + Eat{% endblock title %}
+
+{% block content %}
+
+<div class="grocery-dashboard">
+
+    <!-- Grocery List Header -->
+    <section class="grocery-hero">
+
+        <span class="dashboard-eyebrow">
+            CTRL + ALT + SHOP
+        </span>
+
+        <h1>{{ grocery_list.name }}</h1>
+
+        {% if grocery_list.description %}
+            <p>{{ grocery_list.description }}</p>
+        {% endif %}
+
+        <div class="grocery-header-actions">
+
+            <button type="button"
+                    class="btn register-button"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addItemModal">
+
+                + Add Grocery Item
+
+            </button>
+            <a href="{% url 'groceries:grocery_print' grocery_list.pk %}"
+            class="btn btn-outline-primary grocery-print-button">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+
+                    <path d="M6 9V2h12v7"/>
+
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5
+                            a2 2 0 0 1 2-2h16
+                            a2 2 0 0 1 2 2v5
+                            a2 2 0 0 1-2 2h-2"/>
+
+                    <rect x="6" y="14" width="12" height="8"/>
+
+                </svg>
+
+                Print Grocery List
+
+            </a>
+            <a href="{% url 'groceries:grocery_edit' grocery_list.pk %}"
+               class="btn btn-outline-primary">
+                Edit List
+            </a>
+
+            <a href="{% url 'groceries:grocery_delete' grocery_list.pk %}"
+               class="btn btn-outline-danger">
+                Delete List
+            </a>
+
+
+
+
+        </div>
+
+    </section>
+
+
+    <!-- Shopping Statistics -->
+    <section class="row g-3 my-4">
+
+        <div class="col-12 col-md-4">
+            <div class="grocery-stat-card">
+                <span class="grocery-stat-icon">&#128203;</span>
+                <h2>{{ total_items }}</h2>
+                <p>Total Items</p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="grocery-stat-card">
+                <span class="grocery-stat-icon">&#10003;</span>
+                <h2>{{ purchased_items }}</h2>
+                <p>Purchased Items</p>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="grocery-stat-card">
+                <span class="grocery-stat-icon">&#128722;</span>
+                <h2>{{ remaining_items }}</h2>
+                <p>Remaining Items</p>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- Shopping Progress -->
+    <section class="grocery-list-card grocery-progress-card mb-4">
+
+        <div class="d-flex justify-content-between
+                    align-items-center mb-3">
+
+            <h2 class="grocery-section-title mb-0">
+                Shopping Progress
+            </h2>
+
+            <strong class="grocery-progress-value">
+                {{ progress_percentage }}%
+            </strong>
+
+        </div>
+
+        <div class="progress grocery-progress"
+             role="progressbar"
+             aria-label="Shopping progress"
+             aria-valuenow="{{ progress_percentage }}"
+             aria-valuemin="0"
+             aria-valuemax="100">
+
+            <div class="progress-bar"
+                 style="width: {{ progress_percentage }}%">
+            </div>
+
+        </div>
+
+        {% if is_complete %}
+
+            <div class="alert alert-success mt-3 mb-0">
+                All items purchased. Let's get cooking!
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Shopping Items Toolbar -->
+    <section class="grocery-shopping-toolbar mb-4">
+
+        <div>
+
+            <h2 class="grocery-section-title mb-1">
+                Shopping Items
+            </h2>
+
+            <p class="text-muted mb-0">
+                Check off items as you shop.
+            </p>
+
+        </div>
+
+        <div class="grocery-toolbar-actions">
+
+            <div class="form-check form-switch">
+
+                <input class="form-check-input"
+                       type="checkbox"
+                       role="switch"
+                       id="hidePurchased">
+
+                <label class="form-check-label"
+                       for="hidePurchased">
+                    Hide purchased items
+                </label>
+
+            </div>
+
+            <button type="button"
+                    class="btn btn-outline-danger btn-sm"
+                    data-bs-toggle="modal"
+                    data-bs-target="#clearPurchasedModal"
+                    {% if not purchased_items %}disabled{% endif %}>
+
+                Clear Purchased
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- Grocery Items by Department -->
+    {% if department_groups %}
+
+        <div id="groceryDepartments">
+
+            {% for department in department_groups %}
+
+                <section class="grocery-department-card mb-4"
+                         data-department>
+
+                    <!-- Department Header -->
+                    <div class="grocery-department-header">
+
+                        <div class="d-flex align-items-center gap-2">
+
+                            <span class="grocery-department-icon"
+                                  aria-hidden="true">
+                                &#128722;
+                            </span>
+
+                            <h3>{{ department.name }}</h3>
+
+                        </div>
+
+                        <span class="grocery-department-count">
+                            {{ department.purchased }}
+                            of {{ department.total }} purchased
+                        </span>
+
+                    </div>
+
+                    <!-- Department Items -->
+                    <div class="grocery-department-items">
+
+                        {% for item in department.items %}
+
+                            <div class="grocery-item-row
+                                        {% if item.is_purchased %}
+                                            grocery-item-purchased
+                                        {% endif %}"
+                                 data-purchased="{{ item.is_purchased|yesno:'true,false' }}">
+
+                                <!-- Purchased Checkbox -->
+                                <form method="POST"
+                                      class="grocery-check-form"
+                                      action="{% url 'groceries:grocery_item_toggle' grocery_list.pk item.pk %}">
+
+                                    {% csrf_token %}
+
+                                    <input type="checkbox"
+                                           name="is_purchased"
+                                           class="form-check-input grocery-item-checkbox"
+                                           aria-label="Mark {{ item.item_name }} as purchased"
+                                           {% if item.is_purchased %}checked{% endif %}
+                                           onchange="this.form.requestSubmit()">
+
+                                    <noscript>
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-primary">
+                                            Save
+                                        </button>
+                                    </noscript>
+
+                                </form>
+
+
+                                <!-- Item Information -->
+                                <div class="grocery-item-info">
+
+                                    <span class="grocery-item-name">
+                                        {{ item.item_name }}
+                                    </span>
+
+                                    {% if item.notes %}
+
+                                        <small class="grocery-item-notes">
+                                            {{ item.notes }}
+                                        </small>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <!-- Quantity -->
+                                <div class="grocery-item-quantity">
+
+                                    {{ item.display_quantity }}
+
+                                </div>
+
+
+                                <!-- Item Actions -->
+                                <div class="grocery-item-actions">
+
+                                    <!-- Edit Button -->
+                                    <button type="button"
+                                            class="grocery-action-button grocery-action-edit"
+                                            title="Edit {{ item.item_name }}"
+                                            aria-label="Edit {{ item.item_name }}"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editItemModal{{ item.pk }}">
+
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="18"
+                                             height="18"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.8"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <path d="m16 3 5 5L8 21H3v-5Z"/>
+                                            <path d="m14 5 5 5"/>
+
+                                        </svg>
+
+                                    </button>
+
+                                    <!-- Delete Button -->
+                                    <button type="button"
+                                            class="grocery-action-button grocery-action-delete"
+                                            title="Delete {{ item.item_name }}"
+                                            aria-label="Delete {{ item.item_name }}"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteItemModal{{ item.pk }}">
+
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="18"
+                                             height="18"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.8"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <path d="M3 6h18"/>
+                                            <path d="M19 6v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6"/>
+                                            <path d="M8 6V3h8v3"/>
+                                            <path d="M10 10v7"/>
+                                            <path d="M14 10v7"/>
+
+                                        </svg>
+
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- All Items Hidden Message -->
+        <div id="allItemsHidden"
+             class="grocery-empty-state d-none">
+
+            <div class="grocery-empty-icon">
+                &#10003;
+            </div>
+
+            <h2>You're All Caught Up!</h2>
+
+            <p>
+                All grocery items are currently hidden
+                because they have been purchased.
+            </p>
+
+            <button type="button"
+                    class="btn btn-outline-primary"
+                    id="showPurchased">
+
+                Show Purchased Items
+
+            </button>
+
+        </div>
+
+    {% else %}
+
+        <!-- Empty Grocery List -->
+        <section class="grocery-empty-state text-center">
+
+            <div class="grocery-empty-icon">
+                &#128722;
+            </div>
+
+            <h2>Your Grocery List Is Empty</h2>
+
+            <p>
+                Add your first grocery item and start
+                preparing for your next delicious meal.
+            </p>
+
+            <button type="button"
+                    class="btn register-button"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addItemModal">
+
+                + Add Your First Grocery Item
+
+            </button>
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- Bottom Navigation -->
+    <div class="d-flex flex-wrap
+                justify-content-between gap-2 mt-4">
+
+        <a href="{% url 'groceries:grocery_list' %}"
+           class="btn btn-outline-primary">
+
+            &larr; Back to My Grocery Lists
+
+        </a>
+
+        <button type="button"
+                class="btn register-button"
+                data-bs-toggle="modal"
+                data-bs-target="#addItemModal">
+
+            + Add Grocery Item
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================
+     ADD GROCERY ITEM MODAL
+     ====================================== -->
+
+<div class="modal fade grocery-modal"
+     id="addItemModal"
+     tabindex="-1"
+     aria-labelledby="addItemModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered
+                modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <form method="POST"
+                  action="{% url 'groceries:grocery_item_add' grocery_list.pk %}">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+
+                    <div>
+
+                        <span class="dashboard-eyebrow">
+                            LET'S GET SHOPPING
+                        </span>
+
+                        <h2 class="modal-title"
+                            id="addItemModalLabel">
+
+                            Add Grocery Item
+
+                        </h2>
+
+                        <p class="grocery-modal-subtitle">
+                            Add an ingredient or shopping essential.
+                        </p>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    {% include "groceries/partials/grocery_item_form.html" with form=add_form %}
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn register-button">
+
+                        + Add Grocery Item
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================
+     EDIT AND DELETE ITEM MODALS
+     ====================================== -->
+
+{% for entry in edit_forms %}
+
+    <!-- Edit Item Modal -->
+    <div class="modal fade grocery-modal"
+         id="editItemModal{{ entry.item.pk }}"
+         tabindex="-1"
+         aria-labelledby="editItemLabel{{ entry.item.pk }}"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered
+                    modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <form method="POST"
+                      action="{% url 'groceries:grocery_item_edit' grocery_list.pk entry.item.pk %}">
+
+                    {% csrf_token %}
+
+                    <div class="modal-header">
+
+                        <div>
+
+                            <span class="dashboard-eyebrow">
+                                KEEP YOUR LIST ORGANIZED
+                            </span>
+
+                            <h2 class="modal-title"
+                                id="editItemLabel{{ entry.item.pk }}">
+
+                                Edit Grocery Item
+
+                            </h2>
+
+                            <p class="grocery-modal-subtitle">
+                                Update {{ entry.item.item_name }}.
+                            </p>
+
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        {% include "groceries/partials/grocery_item_form.html" with form=entry.form %}
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                data-bs-dismiss="modal">
+
+                            Cancel
+
+                        </button>
+
+                        <button type="submit"
+                                class="btn register-button">
+
+                            Save Changes
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Delete Item Confirmation Modal -->
+    <div class="modal fade grocery-modal"
+         id="deleteItemModal{{ entry.item.pk }}"
+         tabindex="-1"
+         aria-labelledby="deleteItemLabel{{ entry.item.pk }}"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <form method="POST"
+                      action="{% url 'groceries:grocery_item_delete' grocery_list.pk entry.item.pk %}">
+
+                    {% csrf_token %}
+
+                    <div class="modal-header">
+
+                        <h2 class="modal-title"
+                            id="deleteItemLabel{{ entry.item.pk }}">
+
+                            Delete Grocery Item?
+
+                        </h2>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="grocery-delete-summary">
+
+                            <h4>{{ entry.item.item_name }}</h4>
+
+                            <p class="mb-0">
+                                {{ entry.item.display_quantity }}
+                            </p>
+
+                        </div>
+
+                        <p class="mt-3 mb-0">
+                            Are you sure you want to remove
+                            this item from your grocery list?
+                        </p>
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                data-bs-dismiss="modal">
+
+                            Cancel
+
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-danger">
+
+                            Delete Item
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+{% endfor %}
+
+
+<!-- ======================================
+     CLEAR PURCHASED ITEMS MODAL
+     ====================================== -->
+
+<div class="modal fade grocery-modal"
+     id="clearPurchasedModal"
+     tabindex="-1"
+     aria-labelledby="clearPurchasedLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <form method="POST"
+                  action="{% url 'groceries:grocery_clear_purchased' grocery_list.pk %}">
+
+                {% csrf_token %}
+
+                <div class="modal-header">
+
+                    <h2 class="modal-title"
+                        id="clearPurchasedLabel">
+
+                        Clear Purchased Items?
+
+                    </h2>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="alert alert-warning">
+
+                        You are about to permanently remove
+                        <strong>{{ purchased_items }}</strong>
+                        purchased item{{ purchased_items|pluralize }}
+                        from this grocery list.
+
+                    </div>
+
+                    <p class="mb-0">
+                        Items that have not been purchased
+                        will remain on your list.
+                    </p>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-outline-primary"
+                            data-bs-dismiss="modal">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-danger">
+
+                        Clear Purchased Items
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================
+     GROCERY LIST JAVASCRIPT
+     ====================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const hidePurchased =
+        document.getElementById("hidePurchased");
+
+    const showPurchased =
+        document.getElementById("showPurchased");
+
+    const departments =
+        document.querySelectorAll("[data-department]");
+
+    const allItemsHidden =
+        document.getElementById("allItemsHidden");
+
+    const storageKey =
+        "grocery-hide-purchased-{{ grocery_list.pk }}";
+
+
+    // Restore the user's filter preference.
+    try {
+
+        hidePurchased.checked =
+            sessionStorage.getItem(storageKey) === "true";
+
+    } catch (error) {
+
+        hidePurchased.checked = false;
+
+    }
+
+
+    // Show or hide purchased grocery items.
+    function filterPurchasedItems() {
+
+        let visibleItems = 0;
+
+        departments.forEach(function (department) {
+
+            const items =
+                department.querySelectorAll(".grocery-item-row");
+
+            let visibleDepartmentItems = 0;
+
+            items.forEach(function (item) {
+
+                const isPurchased =
+                    item.dataset.purchased === "true";
+
+                const shouldHide =
+                    hidePurchased.checked && isPurchased;
+
+                item.classList.toggle(
+                    "d-none",
+                    shouldHide
+                );
+
+                if (!shouldHide) {
+
+                    visibleDepartmentItems++;
+                    visibleItems++;
+
+                }
+
+            });
+
+            department.classList.toggle(
+                "d-none",
+                visibleDepartmentItems === 0
+            );
+
+        });
+
+        if (allItemsHidden) {
+
+            allItemsHidden.classList.toggle(
+                "d-none",
+                visibleItems > 0
+            );
+
+        }
+
+        try {
+
+            sessionStorage.setItem(
+                storageKey,
+                hidePurchased.checked
+            );
+
+        } catch (error) {
+
+            // Filtering still works without session storage.
+
+        }
+
+    }
+
+
+    hidePurchased.addEventListener(
+        "change",
+        filterPurchasedItems
+    );
+
+
+    if (showPurchased) {
+
+        showPurchased.addEventListener(
+            "click",
+            function () {
+
+                hidePurchased.checked = false;
+
+                filterPurchasedItems();
+
+            }
+        );
+
+    }
+
+
+    // Apply the saved filter.
+    filterPurchasedItems();
+
+
+    // Reopen the correct modal after validation errors.
+    const modalToOpen = "{{ open_modal|escapejs }}";
+
+    if (modalToOpen) {
+
+        const modalElement =
+            document.getElementById(modalToOpen);
+
+        if (modalElement && window.bootstrap) {
+
+            bootstrap.Modal
+                .getOrCreateInstance(modalElement)
+                .show();
+
+        }
+
+    }
+
+});
+
+</script>
+
+{% endblock content %}

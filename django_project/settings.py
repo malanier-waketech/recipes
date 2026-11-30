@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "accounts",
     "pages",
     "recipes",
+    "groceries.apps.GroceriesConfig",
     # Third party
     "crispy_forms",
     "crispy_bootstrap5",

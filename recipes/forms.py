@@ -39,3 +39,10 @@ class CommentForm(forms.ModelForm):
         fields = {
             "comment",
         }
+
+
+class RecipeImportForm(forms.Form):
+    prep_time = forms.IntegerField(min_value=0, max_value=10080, label="Prep time (minutes)")
+    cook_time = forms.IntegerField(min_value=0, max_value=10080, label="Cook time (minutes)")
+    servings = forms.IntegerField(min_value=1, max_value=1000)
+    difficulty = forms.ChoiceField(choices=Recipe.DIFFICULTY_CHOICES, initial="easy")

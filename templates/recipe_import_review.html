@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static crispy_forms_tags %}
+{% block title %}Review & Import Recipe{% endblock %}
+{% block extra_css %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/recipe_import.css' %}">{% endblock %}
+{% block content %}
+<div class="grocery-form-page">
+<section class="grocery-form-card import-review">
+<span class="register-eyebrow">FROM DISCOVERY TO COOKBOOK</span>
+<h1>Review &amp; Import Recipe</h1>
+<div class="import-summary">
+{% if meal.strMealThumb %}<img src="{{ meal.strMealThumb }}" alt="">{% endif %}
+<div><h2>{{ meal.strMeal }}</h2><p>{{ meal.strCategory }} · {{ meal.strArea }}</p></div>
+</div>
+<p>Review published values and enter any missing information. Blank fields mean the value could not be verified.</p>
+{% if meal.strSource %}<p>Original source: {{ meal.strSource }}</p>{% endif %}
+{% if metadata.published_total != None %}<p>Published total: {{ metadata.published_total }} min (may include resting or chilling).</p>{% endif %}
+<form method="post">
+{% csrf_token %}
+{{ form|crispy }}
+<p class="import-total">Calculated total: <strong id="import-total">—</strong></p>
+<div class="import-actions"><a href="{% url 'recipe_api_search' %}" class="btn btn-outline-primary">Cancel</a><button class="btn register-button" type="submit">Import Recipe</button></div>
+</form>
+</section></div>
+<script>
+(function(){const p=document.getElementById('id_prep_time'),c=document.getElementById('id_cook_time'),t=document.getElementById('import-total');function update(){t.textContent=p.value!==''&&c.value!==''&&p.validity.valid&&c.validity.valid?Number(p.value)+Number(c.value)+' min':'—';}p.addEventListener('input',update);c.addEventListener('input',update);update();})();
+</script>
+{% endblock %}

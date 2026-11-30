@@ -13,7 +13,8 @@ from django.views.generic.edit import CreateView, DeleteView, UpdateView
 from django.http import JsonResponse
 from django.db import IntegrityError
 
-from .forms import CommentForm, RecipeIngredientFormSet
+from .forms import CommentForm, RecipeIngredientFormSet, RecipeImportForm
+from .services.recipe_metadata import fetch_metadata
 from .models import Category, Comment, Ingredient, Recipe, RecipeIngredient
 from .services.themealdb import (
     MealDBError,
@@ -21,6 +22,7 @@ from .services.themealdb import (
     get_meal,
     search_meals,
 )
+from groceries.forms import AddRecipeToGroceryListForm
 
 # Create your views here.
 
@@ -130,7 +132,10 @@ class RecipeListView(LoginRequiredMixin, ListView):
         return context
 
 
+
 class RecipeDetailView(LoginRequiredMixin, DetailView):
+    """Displays recipe details, comments, and grocery list integration."""
+
     model = Recipe
     template_name = "recipe_detail.html"
 
@@ -138,18 +143,47 @@ class RecipeDetailView(LoginRequiredMixin, DetailView):
         return (
             Recipe.objects.filter(owner_id=self.request.user)
             .select_related("category", "owner_id")
-            .prefetch_related("recipe_ingredients__ingredient", "comment_set__owner_id")
+            .prefetch_related(
+                "recipe_ingredients__ingredient",
+                "comment_set__owner_id",
+            )
         )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
+        recipe = self.object
+
+        # Recipe comment form
         context.setdefault("comment_form", RecipeCommentForm())
+
+        # Convert recipe instructions into individual steps
         context["steps"] = [
             line.strip()
-            for line in self.object.instructions.splitlines()
+            for line in recipe.instructions.splitlines()
             if line.strip()
         ]
+
+        # Grocery list integration form
+        grocery_form = AddRecipeToGroceryListForm(
+            user=self.request.user,
+            recipe=recipe,
+        )
+
+        context["grocery_form"] = grocery_form
+
+        # Available active grocery lists owned by the user
+        context["available_grocery_lists"] = (
+            grocery_form.fields["grocery_list"].queryset
+        )
+
+        # Recipe ingredients available for transfer
+        context["grocery_recipe_ingredients"] = (
+            recipe.recipe_ingredients.all()
+        )
+
         return context
+
 
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -327,7 +361,6 @@ def recipe_api_search(request):
 
 ## Import View
 @login_required
-@require_POST
 def recipe_api_import(request, meal_id):
     """Import a meal into the user's cookbook."""
 
@@ -351,6 +384,17 @@ def recipe_api_import(request, meal_id):
         messages.info(request, "Recipe already imported.")
         return redirect(existing.get_absolute_url())
 
+    if request.method == "GET":
+        metadata = fetch_metadata(meal.get("strSource") or "", meal.get("strMeal") or "")
+        form = RecipeImportForm(initial={k: v for k, v in metadata.items() if v is not None})
+        return render(request, "recipe_import_review.html", {"meal": meal, "form": form, "metadata": metadata})
+    if request.method != "POST":
+        from django.http import HttpResponseNotAllowed
+        return HttpResponseNotAllowed(["GET", "POST"])
+    form = RecipeImportForm(request.POST)
+    if not form.is_valid():
+        return render(request, "recipe_import_review.html", {"meal": meal, "form": form})
+
     with transaction.atomic():
         category_name = (meal.get("strCategory") or "Uncategorized").strip()
 
@@ -368,10 +412,10 @@ def recipe_api_import(request, meal_id):
             instructions=meal.get("strInstructions") or "",
             category=category,
             owner_id=request.user,
-            difficulty="easy",
-            prep_time=0,
-            cook_time=0,
-            servings=1,
+            difficulty=form.cleaned_data["difficulty"],
+            prep_time=form.cleaned_data["prep_time"],
+            cook_time=form.cleaned_data["cook_time"],
+            servings=form.cleaned_data["servings"],
             themealdb_id=meal_id,
             image_url=meal.get("strMealThumb") or "",
             source_url=meal.get("strSource") or "",
