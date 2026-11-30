@@ -205,3 +205,88 @@ class RecipeViewTests(TestCase):
     def test_cannot_edit_another_users_recipe(self):
         response = self.client.get(reverse("recipe_edit", args=[self.private_recipe.pk]))
         self.assertIn(response.status_code, (403, 404))
+
+
+
+class RecipeDiscoveryServiceTests(SimpleTestCase):
+    @patch("recipes.services.themealdb.fetch_meals", return_value=[])
+    def test_filter_endpoints(self, fetch):
+        from .services.themealdb import filter_meals
+        for mode, key, query in [
+            ("ingredient", "i", "Chicken Breast"),
+            ("category", "c", "Dessert"),
+            ("cuisine", "a", "Italian"),
+        ]:
+            with self.subTest(mode=mode):
+                filter_meals(mode, query)
+                fetch.assert_called_with("filter.php", {key: query})
+
+    @patch("recipes.services.themealdb.cache")
+    @patch("recipes.services.themealdb.fetch_meals")
+    def test_options_sorted_and_cached(self, fetch, cache):
+        from .services.themealdb import list_search_options
+        cache.get.return_value = None
+        fetch.return_value = [{"strCategory": "Dessert"}, {"strCategory": "beef"}]
+        self.assertEqual(list_search_options("category"), ["beef", "Dessert"])
+        fetch.assert_called_once_with("list.php", {"c": "list"})
+        cache.set.assert_called_once_with(
+            "themealdb:search-options:category", ["beef", "Dessert"], 3600
+        )
+
+
+class RecipeDiscoveryViewTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="discoverer")
+        self.client.force_login(self.user)
+        self.url = reverse("recipe_api_search")
+        self.meal = {"idMeal": "123", "strMeal": "Soup"}
+
+    @patch("recipes.views.search_meals")
+    def test_name_search(self, search):
+        search.return_value = [self.meal]
+        response = self.client.get(self.url, {"q": "Soup"})
+        search.assert_called_once_with("Soup")
+        self.assertContains(response, "Soup")
+        self.assertEqual(response.context["result_count"], 1)
+        self.assertFalse(Recipe.objects.exists())
+
+    @patch("recipes.views.list_search_options", return_value=[])
+    @patch("recipes.views.filter_meals")
+    def test_filter_searches(self, search, options):
+        search.return_value = [self.meal]
+        for mode, query in [("ingredient", "Salt"), ("category", "Starter"), ("cuisine", "Italian")]:
+            with self.subTest(mode=mode):
+                response = self.client.get(self.url, {"mode": mode, "q": query})
+                self.assertEqual(response.status_code, 200)
+                search.assert_called_with(mode, query)
+                self.assertEqual(response.context["result_count"], 1)
+
+    @patch("recipes.views.search_meals", return_value=[])
+    def test_no_results(self, search):
+        self.assertContains(self.client.get(self.url, {"q": "Unknown"}), "No matching recipes")
+
+    @patch("recipes.views.search_meals")
+    def test_api_error(self, search):
+        from .services.themealdb import MealDBError
+        search.side_effect = MealDBError("API unavailable")
+        self.assertContains(self.client.get(self.url, {"q": "Soup"}), "API unavailable")
+
+    @patch("recipes.views.search_meals")
+    def test_saved_indicator_is_owner_specific(self, search):
+        search.return_value = [self.meal]
+        other = get_user_model().objects.create_user(username="other_discoverer")
+        Recipe.objects.create(owner_id=other, title="Soup", instructions="Cook", themealdb_id="123")
+        response = self.client.get(self.url, {"q": "Soup"})
+        self.assertFalse(response.context["meals"][0]["saved_url"])
+        recipe = Recipe.objects.create(owner_id=self.user, title="Soup", instructions="Cook", themealdb_id="123")
+        response = self.client.get(self.url, {"q": "Soup"})
+        self.assertEqual(response.context["meals"][0]["saved_url"], recipe.get_absolute_url())
+
+    def test_login_required(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    @patch("recipes.views.search_meals")
+    def test_invalid_mode(self, search):
+        self.assertContains(self.client.get(self.url, {"mode": "invalid", "q": "Soup"}), "Choose a valid search method")
+        search.assert_not_called()

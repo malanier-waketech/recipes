@@ -3,6 +3,7 @@ from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import urlopen
 from django.conf import settings
+from django.core.cache import cache
 import re
 from decimal import Decimal, ROUND_HALF_UP
 from fractions import Fraction
@@ -28,7 +29,10 @@ def fetch_meals(endpoint, params):
         if not isinstance(data, dict):
             raise MealDBError("Invalid API response.")
 
-        return data.get("meals") or []
+        meals = data.get("meals") or []
+        if not isinstance(meals, list) or any(not isinstance(item, dict) for item in meals):
+            raise MealDBError("Invalid API response.")
+        return meals
 
     except (URLError, TimeoutError, ValueError) as exc:
         raise MealDBError(
@@ -43,6 +47,34 @@ def search_meals(query):
         "search.php",
         {"s": query},
     )
+
+
+SEARCH_FILTERS = {"ingredient": "i", "category": "c", "cuisine": "a"}
+
+
+def filter_meals(mode, query):
+    """Search by one ingredient, category, or cuisine."""
+    if mode not in SEARCH_FILTERS:
+        raise ValueError("Unsupported search method.")
+    return fetch_meals("filter.php", {SEARCH_FILTERS[mode]: query})
+
+
+def list_search_options(mode):
+    """Cache the API's available filter values for one hour."""
+    fields = {"ingredient": "strIngredient", "category": "strCategory", "cuisine": "strArea"}
+    if mode not in fields:
+        raise ValueError("Unsupported search method.")
+    key = f"themealdb:search-options:{mode}"
+    options = cache.get(key)
+    if options is None:
+        rows = fetch_meals("list.php", {SEARCH_FILTERS[mode]: "list"})
+        options = sorted({
+            row[fields[mode]].strip()
+            for row in rows
+            if isinstance(row.get(fields[mode]), str) and row[fields[mode]].strip()
+        }, key=str.casefold)
+        cache.set(key, options, 3600)
+    return options
 
 
 def get_meal(meal_id):

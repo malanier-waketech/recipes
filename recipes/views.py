@@ -21,6 +21,8 @@ from .services.themealdb import (
     extract_ingredients,
     get_meal,
     search_meals,
+    filter_meals,
+    list_search_options,
 )
 from groceries.forms import AddRecipeToGroceryListForm
 
@@ -336,27 +338,74 @@ class RecipeCreateView(LoginRequiredMixin, CreateView):
 ## Search View
 @login_required
 def recipe_api_search(request):
-    """Search TheMealDB for recipes."""
-
+    """Discover external recipes without saving anything."""
+    modes = [
+        ("name", "Recipe Name"),
+        ("ingredient", "Ingredient"),
+        ("category", "Category"),
+        ("cuisine", "Cuisine"),
+    ]
+    mode = request.GET.get("mode", "name")
     query = request.GET.get("q", "").strip()
     meals = []
+    options = []
     error = None
+    options_error = None
 
-    if query:
+    if mode not in dict(modes):
+        mode = "name"
+        error = "Choose a valid search method."
+    if mode != "name":
         try:
-            meals = search_meals(query)
+            options = list_search_options(mode)
+        except MealDBError:
+            options_error = "Options are temporarily unavailable. Enter a search value manually."
+
+    if len(query) > 150:
+        error = "Search terms must contain no more than 150 characters."
+    if query and not error:
+        try:
+            if mode == "name":
+                meals = search_meals(query)
+            else:
+                query = next(
+                    (option for option in options if option.casefold() == query.casefold()),
+                    query,
+                )
+                meals = filter_meals(mode, query)
         except MealDBError as exc:
             error = str(exc)
 
-    return render(
-        request,
-        "recipe_api_search.html",
-        {
-            "query": query,
-            "meals": meals,
-            "error": error,
-        },
+    meals = sorted(
+        (dict(meal) for meal in meals if meal.get("idMeal") and meal.get("strMeal")),
+        key=lambda meal: meal["strMeal"].casefold(),
     )
+    imported = {}
+    if meals:
+        imported = {
+            str(recipe.themealdb_id): recipe.get_absolute_url()
+            for recipe in Recipe.objects.filter(
+                owner_id=request.user,
+                themealdb_id__in=[str(meal["idMeal"]) for meal in meals],
+            )
+        }
+    for meal in meals:
+        meal["saved_url"] = imported.get(str(meal["idMeal"]))
+        if mode == "category":
+            meal.setdefault("strCategory", query)
+        elif mode == "cuisine":
+            meal.setdefault("strArea", query)
+
+    return render(request, "recipe_api_search.html", {
+        "query": query,
+        "mode": mode,
+        "modes": modes,
+        "options": options,
+        "options_error": options_error,
+        "meals": meals,
+        "error": error,
+        "result_count": len(meals),
+    })
 
 
 ## Import View

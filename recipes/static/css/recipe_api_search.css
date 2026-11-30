@@ -1,0 +1,35 @@
+/* Find New Recipes — scoped to discovery page */
+.recipe-discovery { padding-bottom: 2rem; }
+.recipe-discovery .discovery-modes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .75rem;
+}
+.recipe-discovery .discovery-mode {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 52px;
+    padding: .75rem;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 10px;
+    background: var(--theme-cream, #f7f5ed);
+    color: var(--theme-primary-dark, #294c38);
+    font-weight: 600;
+    text-decoration: none;
+}
+.recipe-discovery .discovery-mode:hover { background: var(--theme-sage, #e8eee3); }
+.recipe-discovery .discovery-mode.selected {
+    background: var(--theme-primary, #38634a);
+    border-color: var(--theme-primary, #38634a);
+    color: white;
+}
+.recipe-discovery .discovery-mode:focus-visible {
+    outline: 3px solid var(--theme-accent, #8ca783);
+    outline-offset: 3px;
+}
+.recipe-discovery .discovery-saved { color: var(--theme-primary-dark, #294c38); font-weight: 600; }
+@media (max-width: 575.98px) {
+    .recipe-discovery .discovery-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

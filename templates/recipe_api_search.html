@@ -1,107 +1,108 @@
-
 {% extends "base.html" %}
-
-{% block title %}Find Recipes{% endblock title %}
-
+{% load static %}
+{% block title %}Find New Recipes | Ctrl + Alt + Eat{% endblock %}
+{% block extra_css %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/recipe_api_search.css' %}">
+{% endblock %}
 {% block content %}
-
-<div class="container mt-4">
-
-    <h2>Find New Recipes</h2>
-
-    <p class="text-muted">
-        Discover recipes from TheMealDB and
-        import them into your cookbook.
-    </p>
-
-    <form method="get" class="mb-4">
-
-        <div class="input-group">
-
-            <input
-                type="text"
-                name="q"
-                class="form-control"
-                placeholder="Search recipes..."
-                value="{{ query }}"
-                required
-            >
-
-            <button
-                class="btn btn-primary"
-                type="submit"
-            >
-                Search
-            </button>
-
-        </div>
-
-    </form>
-
-    {% if error %}
-        <div class="alert alert-danger">
-            {{ error }}
-        </div>
-    {% endif %}
-
-    <div class="row">
-
-        {% for meal in meals %}
-
-        <div class="col-md-4 mb-4">
-
-            <div class="card h-100">
-
-                <img
-                    src="{{ meal.strMealThumb }}"
-                    class="card-img-top"
-                    alt="{{ meal.strMeal }}"
-                >
-
-                <div class="card-body">
-
-                    <h5 class="card-title">
-                        {{ meal.strMeal }}
-                    </h5>
-
-                    <p class="text-muted">
-                        {{ meal.strCategory }}
-                        -
-                        {{ meal.strArea }}
-                    </p>
-
-                    <form
-                        method="get"
-                        action="{% url 'recipe_api_import' meal.idMeal %}"
-                    >
-
-                        
-
-                        <button
-                            type="submit"
-                            class="btn btn-success w-100"
-                        >
-                            Review & Import Recipe
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        {% empty %}
-
-            {% if query and not error %}
-                <p>No matching recipes found.</p>
+<div class="recipe-discovery">
+    <section class="dashboard-hero mb-4">
+        <span class="dashboard-eyebrow">RECIPE DISCOVERY</span>
+        <h1 class="display-6 fw-bold mt-2">Find New Recipes</h1>
+        <p class="lead">Discover something delicious and add new favorites to your personal cookbook.</p>
+        <a class="btn btn-outline-primary" href="{% url 'recipe_list' %}">Back to My Cookbook</a>
+        <p class="small text-muted mt-3 mb-0">Powered by TheMealDB</p>
+    </section>
+    <section class="dashboard-card mb-4">
+        <h2 class="h5 mb-3">Discover your next favorite</h2>
+        <nav class="discovery-modes mb-4" aria-label="Search method">
+            {% for value, label in modes %}
+            <a href="{% url 'recipe_api_search' %}?mode={{ value }}"
+               class="discovery-mode {% if mode == value %}selected{% endif %}"
+               {% if mode == value %}aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+        {% if options_error %}<p class="alert alert-warning">{{ options_error }}</p>{% endif %}
+        <form method="get" action="{% url 'recipe_api_search' %}" id="discovery-search">
+            <input type="hidden" name="mode" value="{{ mode }}">
+            <label for="discovery-query" class="form-label fw-semibold">
+                {% if mode == 'ingredient' %}Main ingredient{% elif mode == 'category' %}Recipe category{% elif mode == 'cuisine' %}Cuisine{% else %}Recipe name{% endif %}
+            </label>
+            {% if options and mode != 'ingredient' %}
+            <select class="form-select" name="q" id="discovery-query" required>
+                <option value="">Select an option</option>
+                {% for option in options %}
+                <option value="{{ option }}" {% if option == query %}selected{% endif %}>{{ option }}</option>
+                {% endfor %}
+            </select>
+            {% else %}
+            <input type="search" class="form-control" name="q" id="discovery-query"
+                   value="{{ query }}" maxlength="150" required
+                   {% if mode == 'ingredient' and options %}list="ingredient-options"{% endif %}
+                   placeholder="{% if mode == 'ingredient' %}e.g. Chicken Breast{% elif mode == 'category' %}e.g. Dessert{% elif mode == 'cuisine' %}e.g. Italian{% else %}e.g. Lasagna{% endif %}">
+            {% if mode == 'ingredient' and options %}
+            <datalist id="ingredient-options">
+                {% for option in options %}<option value="{{ option }}">{% endfor %}
+            </datalist>
             {% endif %}
-
+            {% endif %}
+            <p class="form-text">{% if mode == 'ingredient' %}Find recipes using one main ingredient.{% elif mode == 'category' %}Explore recipes by food category.{% elif mode == 'cuisine' %}Explore cuisines from around the world.{% else %}Search for a dish by name.{% endif %}</p>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit" id="discovery-submit">Search Recipes</button>
+                <a class="btn btn-outline-secondary" href="{% url 'recipe_api_search' %}?mode={{ mode }}">Clear Search</a>
+            </div>
+        </form>
+    </section>
+    {% if error %}
+    <div class="alert alert-danger" role="alert">{{ error }}</div>
+    {% elif query %}
+    <h2 class="h5 mb-3" role="status">{{ result_count }} recipe{{ result_count|pluralize }} found for “{{ query }}”</h2>
+    {% endif %}
+    <div class="row g-4">
+        {% for meal in meals %}
+        <div class="col-12 col-md-6 col-lg-4">
+            <article class="dashboard-card cookbook-card h-100">
+                {% if meal.strMealThumb %}
+                <img class="cookbook-image" src="{{ meal.strMealThumb }}" alt="{{ meal.strMeal }}" loading="lazy">
+                {% else %}<div class="cookbook-image cookbook-placeholder" aria-hidden="true">🍽️</div>{% endif %}
+                <div class="cookbook-card-body">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        {% if meal.strCategory %}<span class="cookbook-category">{{ meal.strCategory }}</span>{% endif %}
+                        {% if meal.strArea %}<span class="cookbook-category">{{ meal.strArea }}</span>{% endif %}
+                    </div>
+                    <h2 class="h5">{{ meal.strMeal }}</h2>
+                    {% if meal.saved_url %}
+                    <p class="discovery-saved small">✓ Already in My Cookbook</p>
+                    <a class="btn btn-outline-primary mt-auto" href="{{ meal.saved_url }}">View Recipe</a>
+                    {% else %}
+                    <p class="small text-muted">Review recipe details before adding to your cookbook.</p>
+                    <a class="btn btn-primary mt-auto" href="{% url 'recipe_api_import' meal.idMeal %}">Review &amp; Import Recipe</a>
+                    {% endif %}
+                </div>
+            </article>
+        </div>
+        {% empty %}
+        {% if not error %}
+        <div class="col-12"><section class="dashboard-card empty-recipes text-center">
+            {% if query %}<h2 class="h5">No matching recipes</h2><p class="mb-0">Try another search term or search method.</p>
+            {% else %}<h2 class="h5">What would you like to cook?</h2><p class="mb-0">Choose a search method above to discover your next favorite recipe.</p>{% endif %}
+        </section></div>
+        {% endif %}
         {% endfor %}
-
     </div>
-
 </div>
-
-{% endblock content %}
+<script>
+(function () {
+    const form = document.getElementById("discovery-search");
+    const button = document.getElementById("discovery-submit");
+    form.addEventListener("submit", function () {
+        button.disabled = true;
+        button.textContent = "Searching…";
+    });
+    window.addEventListener("pageshow", function () {
+        button.disabled = false;
+        button.textContent = "Search Recipes";
+    });
+})();
+</script>
+{% endblock %}
