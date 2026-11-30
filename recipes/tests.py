@@ -1,8 +1,10 @@
+from decimal import Decimal
 from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase, SimpleTestCase
 from django.urls import reverse
-from .models import Recipe
+from .models import Ingredient, Recipe, RecipeIngredient
+from .services.themealdb import extract_ingredients, parse_measurement
 from .services.recipe_metadata import parse_metadata, minutes, servings
 
 
@@ -44,7 +46,10 @@ class RecipeImportTests(TestCase):
         recipe = Recipe.objects.get(owner_id=self.user)
         self.assertEqual(response.status_code, 302)
         self.assertEqual((recipe.prep_time, recipe.cook_time, recipe.total_time, recipe.servings), (10,20,30,4))
-        self.assertEqual(recipe.recipe_ingredients.get().measurement, "1 tsp")
+        ingredient = recipe.recipe_ingredients.get()
+        self.assertEqual(ingredient.measurement, "1 tsp")
+        self.assertEqual(ingredient.quantity, Decimal("1"))
+        self.assertEqual(ingredient.unit, "tsp")
 
     @patch("recipes.views.get_meal")
     def test_missing_values_not_saved(self, get_meal):
@@ -52,3 +57,151 @@ class RecipeImportTests(TestCase):
         response = self.client.post(self.url, {"difficulty":"easy"})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Recipe.objects.exists())
+
+    @patch("recipes.views.get_meal")
+    def test_duplicate_import(self, get_meal):
+        get_meal.return_value = self.meal
+        data = {"prep_time": 10, "cook_time": 20, "servings": 4, "difficulty": "easy"}
+        self.client.post(self.url, data)
+        self.client.post(self.url, data)
+        self.assertEqual(Recipe.objects.filter(owner_id=self.user).count(), 1)
+
+    @patch("recipes.views.get_meal")
+    def test_multiple_ingredients(self, get_meal):
+        get_meal.return_value = {**self.meal, "strIngredient2": "Flour", "strMeasure2": "250g"}
+        response = self.client.post(self.url, {"prep_time": 10, "cook_time": 20, "servings": 4, "difficulty": "easy"})
+        self.assertEqual(response.status_code, 302)
+        recipe = Recipe.objects.get(owner_id=self.user)
+        self.assertEqual(recipe.recipe_ingredients.count(), 2)
+        flour = recipe.recipe_ingredients.get(ingredient__name="Flour")
+        self.assertEqual((flour.quantity, flour.unit), (Decimal("250"), "g"))
+
+    @patch("recipes.views.get_meal", return_value=None)
+    def test_missing_meal(self, get_meal):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Recipe.objects.exists())
+
+
+class IngredientMeasurementTests(SimpleTestCase):
+    """Regression tests for imported ingredient measurements."""
+
+    def test_measurement_formats(self):
+        cases = [
+            ("250g", Decimal("250"), "g"),
+            ("1 tsp", Decimal("1"), "tsp"),
+            ("1/2 cup", Decimal("0.5"), "cup"),
+            ("1 1/2 cups", Decimal("1.5"), "cups"),
+            ("½ cup", Decimal("0.5"), "cup"),
+            ("2.5 tbsp", Decimal("2.5"), "tbsp"),
+            ("3", Decimal("3"), ""),
+            ("To taste", None, "To taste"),
+            ("", None, ""),
+            (None, None, ""),
+        ]
+        for measurement, quantity, unit in cases:
+            with self.subTest(measurement=measurement):
+                self.assertEqual(parse_measurement(measurement), (quantity, unit))
+
+    def test_extract_ingredients_preserves_measurement(self):
+        items = extract_ingredients({
+            "strIngredient1": "Flour", "strMeasure1": "250g",
+            "strIngredient2": "", "strMeasure2": "",
+            "strIngredient3": "Milk", "strMeasure3": "1/2 cup",
+        })
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0]["measurement"], "250g")
+        self.assertEqual(items[0]["quantity"], Decimal("250"))
+        self.assertEqual(items[0]["unit"], "g")
+        self.assertEqual(items[1]["quantity"], Decimal("0.5"))
+        self.assertEqual(items[1]["unit"], "cup")
+
+
+class RecipeModelTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="cook")
+        self.recipe = Recipe.objects.create(
+            owner_id=self.user, title="Tomato Soup", instructions="Simmer.",
+            prep_time=10, cook_time=20,
+        )
+
+    def test_string_representation(self):
+        self.assertEqual(str(self.recipe), "Tomato Soup")
+
+    def test_total_time(self):
+        self.assertEqual(self.recipe.total_time, 30)
+
+    def test_defaults(self):
+        self.assertEqual(self.recipe.servings, 1)
+        self.assertEqual(self.recipe.difficulty, "easy")
+        self.assertFalse(self.recipe.is_favorite)
+
+    def test_absolute_url(self):
+        self.assertEqual(self.recipe.get_absolute_url(), reverse("recipe_detail", args=[self.recipe.pk]))
+
+    def test_ingredient_relationship(self):
+        ingredient = Ingredient.objects.create(name="Salt")
+        RecipeIngredient.objects.create(recipe=self.recipe, ingredient=ingredient, quantity=Decimal("1"), unit="tsp")
+        self.assertEqual(self.recipe.ingredients.get(), ingredient)
+        self.assertEqual(self.recipe.recipe_ingredients.get().quantity, Decimal("1"))
+
+
+class RecipeViewTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="owner")
+        self.other = get_user_model().objects.create_user(username="other")
+        self.recipe = Recipe.objects.create(owner_id=self.user, title="Tomato Soup", instructions="Simmer.")
+        self.private_recipe = Recipe.objects.create(owner_id=self.other, title="Private Pasta", instructions="Boil.")
+        self.client.force_login(self.user)
+
+    def test_cookbook_only_shows_owned_recipes(self):
+        response = self.client.get(reverse("recipe_list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(self.recipe, response.context["recipe_list"])
+        self.assertNotIn(self.private_recipe, response.context["recipe_list"])
+
+    def test_search(self):
+        response = self.client.get(reverse("recipe_list"), {"q": "Tomato"})
+        self.assertEqual(list(response.context["recipe_list"]), [self.recipe])
+
+    def test_detail(self):
+        response = self.client.get(self.recipe.get_absolute_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["object"], self.recipe)
+
+    def test_private_detail_denied(self):
+        self.assertIn(self.client.get(self.private_recipe.get_absolute_url()).status_code, (403, 404))
+
+    def test_login_required(self):
+        self.client.logout()
+        for url in (reverse("recipe_list"), self.recipe.get_absolute_url()):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 302)
+
+    def test_favorite_toggle(self):
+        for expected in (True, False):
+            response = self.client.post(self.recipe.get_absolute_url(), {"action": "favorite"})
+            self.assertEqual(response.status_code, 302)
+            self.recipe.refresh_from_db()
+            self.assertEqual(self.recipe.is_favorite, expected)
+
+    def test_favorites_filter(self):
+        self.recipe.is_favorite = True
+        self.recipe.save(update_fields=["is_favorite"])
+        Recipe.objects.create(owner_id=self.user, title="Plain Rice", instructions="Cook.")
+        response = self.client.get(reverse("recipe_list"), {"favorites": "1"})
+        self.assertEqual(list(response.context["recipe_list"]), [self.recipe])
+
+    def test_delete_owned_recipe(self):
+        response = self.client.post(reverse("recipe_delete", args=[self.recipe.pk]))
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Recipe.objects.filter(pk=self.recipe.pk).exists())
+
+    def test_cannot_delete_another_users_recipe(self):
+        response = self.client.post(reverse("recipe_delete", args=[self.private_recipe.pk]))
+        self.assertIn(response.status_code, (403, 404))
+        self.assertTrue(Recipe.objects.filter(pk=self.private_recipe.pk).exists())
+
+    def test_cannot_edit_another_users_recipe(self):
+        response = self.client.get(reverse("recipe_edit", args=[self.private_recipe.pk]))
+        self.assertIn(response.status_code, (403, 404))
