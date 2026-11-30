@@ -1,0 +1,51 @@
+/* New Recipe — scoped to the cookbook form */
+.recipe-new-page {
+    background: linear-gradient(135deg, #e8eee3, #f7f5ed 50%, #dce7d7);
+    border-radius: 24px;
+    padding: clamp(16px, 4vw, 40px);
+}
+.recipe-new-shell { max-width: 1000px; margin: 0 auto; }
+.recipe-new-header { text-align: center; margin-bottom: 28px; }
+.recipe-new-header h1, .recipe-new-section h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--theme-primary-dark, #294c38);
+    font-weight: 700;
+}
+.recipe-new-header h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+.recipe-new-header p, .recipe-new-hint { color: var(--theme-muted, #596958); }
+.recipe-new-section {
+    background: #fff;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 20px;
+    padding: clamp(16px, 3vw, 28px);
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(41, 76, 56, .07);
+}
+.recipe-new-section h2 { font-size: 1.4rem; margin-bottom: 8px; }
+.recipe-new-hint { font-size: .95rem; margin-bottom: 20px; }
+.recipe-new-section .form-label { color: #344b38; font-weight: 600; }
+.recipe-new-section .form-control, .recipe-new-section .form-select {
+    background: #fafbf8;
+    border: 1px solid var(--theme-border, #d6dfd2);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+.recipe-new-section .form-control:focus, .recipe-new-section .form-select:focus {
+    background: #fff;
+    border-color: #8ca783;
+    box-shadow: 0 0 0 4px rgba(140, 167, 131, .15);
+}
+.recipe-new-section .form-control.is-invalid, .recipe-new-section .form-select.is-invalid { border-color: var(--bs-danger); }
+.recipe-new-section .form-check-input:checked { background-color: #38634a; border-color: #38634a; }
+.recipe-new-section textarea[name="description"] { min-height: 100px; height: 100px; }
+.recipe-new-section textarea[name="instructions"] { min-height: 180px; height: 180px; }
+.recipe-new-section .ingredient-row { background: #f4f7f0; border-color: #d6dfd2 !important; }
+.recipe-new-section .ingredient-row:hover { background: #edf3e9; }
+.recipe-new-section .ingredient-row:last-child { margin-bottom: 0 !important; }
+.recipe-new-total { display: flex; justify-content: space-between; gap: 12px; background: #e8eee3; color: #294c38; border-radius: 10px; padding: 14px 16px; font-weight: 600; }
+.recipe-new-actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.recipe-new-actions .btn { margin: 0; padding: 12px 24px; border-radius: 10px; font-weight: 600; }
+@media (max-width: 575.98px) {
+    .recipe-new-actions .btn { flex: 1; }
+    .recipe-new-page { border-radius: 16px; }
+}

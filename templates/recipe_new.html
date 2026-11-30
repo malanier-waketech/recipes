@@ -1,52 +1,49 @@
-
 {% extends "base.html" %}
-{% load crispy_forms_tags %}
-{% load static %}
-
-{% block title %}New Recipe{% endblock title %}
-
+{% load crispy_forms_tags static %}
+{% block title %}New Recipe | Ctrl + Alt + Eat{% endblock title %}
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/recipe_new.css' %}">
+{% endblock extra_css %}
 {% block content %}
-
-<div class="container py-4">
-
-    <h1 class="mb-2">New Recipe</h1>
-
-    <p class="text-muted mb-4">
-        Add a new recipe to your personal cookbook.
-    </p>
-
-    <form method="post" enctype="multipart/form-data">
-
-        {% csrf_token %}
-
-        <!-- Recipe Information -->
-        <div class="card shadow-sm mb-4">
-
-            <div class="card-header">
-                <h5 class="mb-0">Recipe Information</h5>
-            </div>
-
-            <div class="card-body">
-                {{ form|crispy }}
-                <p class="small mt-2"><a href="{% url 'category_list' %}" target="_blank" rel="noopener">Manage Categories (opens in a new tab)</a>. Save your recipe before refreshing to load new categories.</p>
-            </div>
-
-        </div>
-
-        <!-- Recipe Ingredients -->
-        <div class="card shadow-sm mb-4">
-
-            <div class="card-header">
-                <h5 class="mb-0">Recipe Ingredients</h5>
-            </div>
-
-            <div class="card-body">
-
-                <p class="text-muted">
-                    Select your ingredients and enter the
-                    quantity and unit of measurement.
-                </p>
-
+<div class="recipe-new-page">
+    <div class="recipe-new-shell">
+        <header class="recipe-new-header">
+            <span class="register-eyebrow">BUILD YOUR COOKBOOK</span>
+            <h1>New Recipe</h1>
+            <p>Add something delicious to your personal cookbook.</p>
+        </header>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+            <section class="recipe-new-section" aria-labelledby="recipe-info-heading">
+                <h2 id="recipe-info-heading">Recipe Information</h2>
+                <p class="recipe-new-hint">Give your recipe a name, description, and optional photo.</p>
+                {{ form.title|as_crispy_field }}
+                {{ form.description|as_crispy_field }}
+                {{ form.image|as_crispy_field }}
+                <div class="row g-3">
+                    <div class="col-md-6">{{ form.category|as_crispy_field }}
+                        <p class="small"><a href="{% url 'category_list' %}" target="_blank" rel="noopener">Manage Categories (opens in a new tab)</a>. Save your recipe before refreshing to load new categories.</p>
+                    </div>
+                    <div class="col-md-6">{{ form.difficulty|as_crispy_field }}</div>
+                </div>
+                {{ form.is_favorite|as_crispy_field }}
+            </section>
+            <section class="recipe-new-section" aria-labelledby="recipe-time-heading">
+                <h2 id="recipe-time-heading">Cooking Details</h2>
+                <p class="recipe-new-hint">Enter preparation and cooking times in minutes.</p>
+                <div class="row g-3">
+                    <div class="col-12 col-md-4">{{ form.prep_time|as_crispy_field }}</div>
+                    <div class="col-12 col-md-4">{{ form.cook_time|as_crispy_field }}</div>
+                    <div class="col-12 col-md-4">{{ form.servings|as_crispy_field }}</div>
+                </div>
+                <div class="recipe-new-total"><span>Total time</span><output id="recipe-new-total" for="{{ form.prep_time.id_for_label }} {{ form.cook_time.id_for_label }}" aria-live="polite">—</output></div>
+            </section>
+            <section class="recipe-new-section" aria-labelledby="recipe-ingredients-heading">
+                <h2 id="recipe-ingredients-heading">Recipe Ingredients</h2>
+                <p class="recipe-new-hint">Select ingredients and enter quantities and units. Use New Ingredient if an ingredient is missing.</p>
                 {{ ingredient_formset.management_form }}
                 {{ ingredient_formset.non_form_errors }}
 
@@ -68,7 +65,7 @@
 
                                 <button
                                     type="button"
-                                    class="btn btn-outline-primary btn-sm mt-2"
+                                    class="btn btn-outline-primary btn-sm mt-2 recipe-new-ingredient-button"
                                     data-bs-toggle="modal"
                                     data-bs-target="#ingredientModal"
                                     data-select-id="{{ ingredient_form.ingredient.id_for_label }}"
@@ -100,30 +97,35 @@
 
                 {% endfor %}
 
+            </section>
+            <section class="recipe-new-section" aria-labelledby="recipe-instructions-heading">
+                <h2 id="recipe-instructions-heading">Preparation Instructions</h2>
+                <p class="recipe-new-hint">Describe the steps needed to prepare your recipe.</p>
+                {{ form.instructions|as_crispy_field }}
+            </section>
+            <div class="recipe-new-actions">
+                <a href="{% url 'recipe_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn register-button">Save Recipe</button>
             </div>
-
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="d-flex justify-content-between">
-
-            <a href="{% url 'recipe_list' %}"
-               class="btn btn-outline-secondary">
-                Cancel
-            </a>
-
-            <button type="submit" class="btn btn-success">
-                Save Recipe
-            </button>
-
-        </div>
-
-    </form>
-
+        </form>
+    </div>
 </div>
-
-<!-- Ingredient modal: outside the recipe form -->
 {% include "includes/ingredient_modal.html" %}
 <script src="{% static 'js/ingredient_modal.js' %}" defer></script>
-
+<script>
+(function () {
+    const prep = document.getElementById("{{ form.prep_time.id_for_label|escapejs }}");
+    const cook = document.getElementById("{{ form.cook_time.id_for_label|escapejs }}");
+    const total = document.getElementById("recipe-new-total");
+    if (!prep || !cook || !total) return;
+    function updateTotal() {
+        total.textContent = prep.value !== "" && cook.value !== "" &&
+            prep.validity.valid && cook.validity.valid
+            ? `${Number(prep.value) + Number(cook.value)} min` : "—";
+    }
+    prep.addEventListener("input", updateTotal);
+    cook.addEventListener("input", updateTotal);
+    updateTotal();
+})();
+</script>
 {% endblock content %}
