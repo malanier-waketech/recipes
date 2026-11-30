@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
+from django.db.models.functions import Lower
 
 # Create your models here.
 
@@ -25,7 +26,9 @@ class Ingredient(models.Model):
 
     def __str__(self):
         return self.name
-
+    
+    class Meta:
+        ordering = [Lower("name")]
 
 class Recipe(models.Model):
     """Stores recipes created or imported by users."""

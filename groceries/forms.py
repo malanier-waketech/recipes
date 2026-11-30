@@ -1,5 +1,8 @@
 from django import forms
+from django.db.models.functions import Lower
+
 from recipes.models import RecipeIngredient
+
 from .models import GroceryList, GroceryListItem
 
 
@@ -49,7 +52,6 @@ class GroceryListForm(forms.ModelForm):
         }
 
 
-
 class GroceryListItemForm(forms.ModelForm):
     """Form for adding and editing grocery list items."""
 
@@ -77,9 +79,7 @@ class GroceryListItemForm(forms.ModelForm):
         }
 
         widgets = {
-            "ingredient": forms.Select(
-                attrs={"class": "form-select"}
-            ),
+            "ingredient": forms.Select(attrs={"class": "form-select"}),
             "item_name": forms.TextInput(
                 attrs={
                     "class": "form-control",
@@ -99,9 +99,7 @@ class GroceryListItemForm(forms.ModelForm):
                     "placeholder": "e.g., cups, lbs, cloves",
                 }
             ),
-            "department": forms.Select(
-                attrs={"class": "form-select"}
-            ),
+            "department": forms.Select(attrs={"class": "form-select"}),
             "notes": forms.Textarea(
                 attrs={
                     "class": "form-control",
@@ -109,16 +107,11 @@ class GroceryListItemForm(forms.ModelForm):
                     "placeholder": "Optional shopping notes...",
                 }
             ),
-            "is_purchased": forms.CheckboxInput(
-                attrs={"class": "form-check-input"}
-            ),
+            "is_purchased": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
 
         help_texts = {
-            "ingredient": (
-                "Optional: select an ingredient "
-                "from your recipe database."
-            ),
+            "ingredient": ("Optional: select an ingredient from your recipe database."),
             "item_name": (
                 "Enter a custom item or leave blank "
                 "when selecting an existing ingredient."
@@ -130,22 +123,17 @@ class GroceryListItemForm(forms.ModelForm):
 
         self.fields["item_name"].required = False
 
-        self.fields["ingredient"].queryset = (
-            self.fields["ingredient"]
-            .queryset.order_by("name")
-        )
+        self.fields["ingredient"].queryset = self.fields[
+            "ingredient"
+        ].queryset.order_by(Lower("name"))
 
-        self.fields["ingredient"].empty_label = (
-            "Select an ingredient (optional)"
-        )
+        self.fields["ingredient"].empty_label = "Select an ingredient (optional)"
 
     def clean(self):
         cleaned_data = super().clean()
 
         ingredient = cleaned_data.get("ingredient")
-        item_name = (
-            cleaned_data.get("item_name") or ""
-        ).strip()
+        item_name = (cleaned_data.get("item_name") or "").strip()
 
         if not item_name and ingredient:
             item_name = ingredient.name
@@ -168,9 +156,7 @@ class AddRecipeToGroceryListForm(forms.Form):
         queryset=GroceryList.objects.none(),
         label="Select Grocery List",
         empty_label="Choose a grocery list",
-        widget=forms.Select(
-            attrs={"class": "form-select"}
-        ),
+        widget=forms.Select(attrs={"class": "form-select"}),
     )
 
     ingredients = forms.ModelMultipleChoiceField(
@@ -187,42 +173,33 @@ class AddRecipeToGroceryListForm(forms.Form):
         label="Combine matching ingredients",
         required=False,
         initial=True,
-        widget=forms.CheckboxInput(
-            attrs={"class": "form-check-input"}
-        ),
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
     )
 
     def __init__(self, *args, user, recipe, **kwargs):
-
         super().__init__(*args, **kwargs)
 
-        self.fields["grocery_list"].queryset = (
-            GroceryList.objects.filter(
-                owner=user,
-                is_active=True,
-            ).order_by("name")
+        self.fields["grocery_list"].queryset = GroceryList.objects.filter(
+            owner=user,
+            is_active=True,
+        ).order_by(Lower("name"))
+
+        recipe_ingredients = RecipeIngredient.objects.filter(
+            recipe=recipe
+        ).select_related("ingredient")
+
+        self.fields["ingredients"].queryset = recipe_ingredients
+
+        self.fields["ingredients"].initial = recipe_ingredients.values_list(
+            "pk",
+            flat=True,
         )
 
-        recipe_ingredients = (
-            RecipeIngredient.objects.filter(
-                recipe=recipe
-            ).select_related("ingredient")
-        )
-
-        self.fields["ingredients"].queryset = (
-            recipe_ingredients
-        )
-
-        self.fields["ingredients"].initial = (
-            recipe_ingredients.values_list(
-                "pk",
-                flat=True,
-            )
-        )
-
-        self.fields["ingredients"].label_from_instance = (
-            lambda item: (
-                f"{item.ingredient.name} — " +
-                (item.measurement or f"{item.quantity if item.quantity is not None else ''} {item.unit or ''}".strip() or "Quantity unspecified")
+        self.fields["ingredients"].label_from_instance = lambda item: (
+            f"{item.ingredient.name} — "
+            + (
+                item.measurement
+                or f"{item.quantity if item.quantity is not None else ''} {item.unit or ''}".strip()
+                or "Quantity unspecified"
             )
         )
