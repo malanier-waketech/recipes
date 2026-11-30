@@ -16,9 +16,14 @@
 
 <div class="recipe-detail">
 
+    <div class="print-only recipe-print-header">
+        <img src="{% static 'images/logo.png' %}" alt="Ctrl + Alt + Eat">
+        <p>My Personal Cookbook</p>
+    </div>
+
     <!-- Back to Cookbook -->
     <a href="{% url 'recipe_list' %}"
-       class="d-inline-block mb-3">
+       class="d-inline-block mb-3 no-print">
 
         &larr; Back to My Cookbook
 
@@ -66,7 +71,7 @@
 
                     </span>
 
-                    <form method="post">
+                    <form method="post" class="no-print">
 
                         {% csrf_token %}
 
@@ -142,7 +147,7 @@
                      RECIPE ACTION BUTTONS
                      ====================================== -->
 
-                <div class="recipe-header-actions">
+                <div class="recipe-header-actions no-print">
 
                     <!-- Add to Grocery List -->
                     {% if user.is_authenticated and grocery_form %}
@@ -187,6 +192,18 @@
                     </a>
 
 
+                    <!-- Print Recipe -->
+                    <button type="button" class="btn btn-outline-success"
+                            onclick="window.print()">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                            <path d="M6 14h12v8H6zM18 12h1"/>
+                        </svg>
+                        Print Recipe
+                    </button>
+
                     <!-- Delete Recipe -->
                     <a class="btn btn-outline-danger"
                        href="{% url 'recipe_delete' recipe.pk %}">
@@ -208,7 +225,7 @@
          RECIPE STATISTICS
          ====================================== -->
 
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4 recipe-print-stats">
 
         <!-- Preparation Time -->
         <div class="col-6 col-lg-3">
@@ -272,7 +289,7 @@
          INGREDIENTS AND COOKING INSTRUCTIONS
          ====================================== -->
 
-    <div class="row g-4 mb-4">
+    <div class="row g-4 mb-4 recipe-print-content">
 
         <!-- Ingredient Checklist -->
         <div class="col-lg-5">
@@ -283,14 +300,14 @@
                 <h2 class="h4">Ingredients</h2>
 
                 <p id="ingredient-status"
-                   class="text-muted"
+                   class="text-muted no-print"
                    aria-live="polite">
                 </p>
 
                 <progress id="ingredient-progress"
                           value="0"
                           max="1"
-                          class="w-100 mb-3"
+                          class="w-100 mb-3 no-print"
                           aria-label="Ingredient completion">
                 </progress>
 
@@ -366,7 +383,7 @@
          RECIPE COMMENTS
          ====================================== -->
 
-    <section class="dashboard-card"
+    <section class="dashboard-card no-print"
              id="comments">
 
         <h2 class="h4">Recipe Comments</h2>
