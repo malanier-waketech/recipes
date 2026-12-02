@@ -31,7 +31,13 @@ SECRET_KEY = env.str("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DEBUG", default=False)
 
-ALLOWED_HOSTS = [".herokuapp.com", "localhost", "127.0.0.1"]
+ALLOWED_HOSTS = [
+    ".herokuapp.com",
+    "ctrl-alt-eats.com",
+    "www.ctrl-alt-eats.com",
+    "localhost",
+    "127.0.0.1",
+]
 
 
 # Application definition
@@ -182,4 +188,19 @@ TIME_ZONE = "America/New_York"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-CSRF_TRUSTED_ORIGINS = ["https://*.herokuapp.com", "http://localhost:8000"]
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.herokuapp.com",
+    "https://ctrl-alt-eats.com",
+    "https://www.ctrl-alt-eats.com",
+    "http://localhost:8000",
+]
+# Production Security Settings
+
+SECURE_PROXY_SSL_HEADER = (
+    "HTTP_X_FORWARDED_PROTO",
+    "https",
+)
+
+SECURE_SSL_REDIRECT = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
