@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     "recipes",
     "groceries.apps.GroceriesConfig",
     # Third party
+    "cloudinary_storage",
+    "cloudinary",
     "crispy_forms",
     "crispy_bootstrap5",
 ]
@@ -132,9 +134,27 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+# Use persistent cloud media storage when credentials are configured.
+CLOUDINARY_URL = env.str("CLOUDINARY_URL", default="")
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": env.str("CLOUDINARY_CLOUD_NAME", default=""),
+    "API_KEY": env.str("CLOUDINARY_API_KEY", default=""),
+    "API_SECRET": env.str("CLOUDINARY_API_SECRET", default=""),
+    "SECURE": True,
+}
+USE_CLOUDINARY = bool(CLOUDINARY_URL or all(
+    CLOUDINARY_STORAGE[key] for key in ("CLOUD_NAME", "API_KEY", "API_SECRET")
+))
+# Omit empty credentials so the storage library can read CLOUDINARY_URL.
+CLOUDINARY_STORAGE = {key: value for key, value in CLOUDINARY_STORAGE.items() if value}
+
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": (
+            "cloudinary_storage.storage.MediaCloudinaryStorage"
+            if USE_CLOUDINARY
+            else "django.core.files.storage.FileSystemStorage"
+        ),
     },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
@@ -162,4 +182,4 @@ TIME_ZONE = "America/New_York"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-CSRF_Trusted_Origins = ["https://*.herokuapp.com", "http://localhost:8000"]
+CSRF_TRUSTED_ORIGINS = ["https://*.herokuapp.com", "http://localhost:8000"]
