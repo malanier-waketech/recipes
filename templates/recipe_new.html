@@ -47,6 +47,7 @@
                 {{ ingredient_formset.management_form }}
                 {{ ingredient_formset.non_form_errors }}
 
+                <div id="ingredient-rows">
                 {% for ingredient_form in ingredient_formset %}
 
                     <div class="ingredient-row border rounded p-3 mb-3">
@@ -96,6 +97,64 @@
                     </div>
 
                 {% endfor %}
+                </div>
+
+                <template id="ingredient-empty-form">
+                    {% with empty_ingredient_form=ingredient_formset.empty_form %}
+
+                    <div class="ingredient-row border rounded p-3 mb-3">
+
+                        {{ empty_ingredient_form.non_field_errors }}
+
+                        {% for hidden in empty_ingredient_form.hidden_fields %}
+                            {{ hidden }}
+                        {% endfor %}
+
+                        <div class="row g-3 align-items-start">
+
+                            <!-- Ingredient -->
+                            <div class="col-12 col-md-5">
+                                {{ empty_ingredient_form.ingredient|as_crispy_field }}
+
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-primary btn-sm mt-2 recipe-new-ingredient-button"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#ingredientModal"
+                                    data-select-id="{{ empty_ingredient_form.ingredient.id_for_label }}"
+                                >
+                                    + New Ingredient
+                                </button>
+                            </div>
+
+                            <!-- Quantity -->
+                            <div class="col-6 col-md-2">
+                                {{ empty_ingredient_form.quantity|as_crispy_field }}
+                            </div>
+
+                            <!-- Unit -->
+                            <div class="col-6 col-md-3">
+                                {{ empty_ingredient_form.unit|as_crispy_field }}
+                            </div>
+
+                            <!-- Delete -->
+                            <div class="col-12 col-md-2">
+                                {% if ingredient_formset.can_delete %}
+                                    {{ empty_ingredient_form.DELETE|as_crispy_field }}
+                                {% endif %}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {% endwith %}
+                </template>
+
+                <button type="button" id="add-ingredient-row" class="btn btn-primary add-ingredient-row" aria-controls="ingredient-rows">
+                    + Add Ingredient Row
+                </button>
+                <p id="ingredient-row-status" class="small text-muted mt-2 mb-0" role="status"></p>
 
             </section>
             <section class="recipe-new-section" aria-labelledby="recipe-instructions-heading">
@@ -112,6 +171,7 @@
 </div>
 {% include "includes/ingredient_modal.html" %}
 <script src="{% static 'js/ingredient_modal.js' %}" defer></script>
+<script src="{% static 'js/ingredient_formset.js' %}" defer></script>
 <script>
 (function () {
     const prep = document.getElementById("{{ form.prep_time.id_for_label|escapejs }}");

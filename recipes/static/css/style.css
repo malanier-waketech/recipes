@@ -2602,3 +2602,15 @@ body {
     margin-bottom: 0;
 }
 
+
+
+/* Dynamic recipe ingredient rows */
+.add-ingredient-row {
+    margin-top: 16px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+@media (max-width: 575.98px) {
+    .add-ingredient-row { width: 100%; }
+}
