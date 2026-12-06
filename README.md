@@ -1,4 +1,4 @@
-# Ctrl + Alt + Eat
+# Ctrl + Alt + Eats
 
 **Your recipes. Your cookbook. Your grocery list.**
 
@@ -9,7 +9,7 @@ A personal recipe cookbook and grocery list management web application built wit
 
 ## Project Overview
 
-Ctrl + Alt + Eat gives home cooks, students, and beginner cooks a central place to organize original recipes and discover new meals. Users can maintain a personal cookbook, import recipes from TheMealDB, and combine ingredients from saved recipes into printable grocery lists.
+Ctrl + Alt + Eats gives home cooks, students, and beginner cooks a central place to organize original recipes and discover new meals. Users can maintain a personal cookbook, import recipes from TheMealDB, and combine ingredients from saved recipes into printable grocery lists.
 
 The project demonstrates Django models, relational database design, class-based views, forms, authentication, authorization, external API integration, responsive templates, and automated testing.
 
