@@ -17,9 +17,6 @@
             <p>Personalize your account and make your cookbook feel like home.</p>
         </header>
 
-        {% for message in messages %}
-            <div class="alert {% if message.level_tag == 'error' %}alert-danger{% else %}alert-{{ message.level_tag|default:'info' }}{% endif %}" role="status">{{ message }}</div>
-        {% endfor %}
 
         <div class="profile-section profile-identity">
             {% if user.avatar %}

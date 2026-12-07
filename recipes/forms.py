@@ -42,10 +42,15 @@ class CommentForm(forms.ModelForm):
 
 
 class RecipeImportForm(forms.Form):
-    prep_time = forms.IntegerField(min_value=0, max_value=10080, label="Prep time (minutes)")
-    cook_time = forms.IntegerField(min_value=0, max_value=10080, label="Cook time (minutes)")
+    prep_time = forms.IntegerField(
+        min_value=0, max_value=10080, label="Prep time (minutes)"
+    )
+    cook_time = forms.IntegerField(
+        min_value=0, max_value=10080, label="Cook time (minutes)"
+    )
     servings = forms.IntegerField(min_value=1, max_value=1000)
     difficulty = forms.ChoiceField(choices=Recipe.DIFFICULTY_CHOICES, initial="easy")
+
 
 class CategoryForm(forms.ModelForm):
     """Validate category names within the current user's cookbook."""
@@ -66,6 +71,10 @@ class CategoryForm(forms.ModelForm):
         name = self.cleaned_data["name"].strip()
         if not name:
             raise forms.ValidationError("Enter a category name.")
-        if Category.objects.filter(owner_id=self.user, name__iexact=name).exclude(pk=self.instance.pk).exists():
+        if (
+            Category.objects.filter(owner_id=self.user, name__iexact=name)
+            .exclude(pk=self.instance.pk)
+            .exists()
+        ):
             raise forms.ValidationError("You already have a category with this name.")
         return name
