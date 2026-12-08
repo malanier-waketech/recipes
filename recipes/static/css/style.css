@@ -2614,3 +2614,14 @@ body {
 @media (max-width: 575.98px) {
     .add-ingredient-row { width: 100%; }
 }
+
+/* ==========================================
+   Sticky Navigation Bar
+   ========================================== */
+
+.navbar.sticky-top {
+    top: 0;
+    z-index: 1020;
+    background-color: var(--theme-white) !important;
+    box-shadow: 0 4px 12px rgba(41, 76, 56, 0.10);
+}

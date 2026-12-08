@@ -1,3 +1,4 @@
+from unfold.admin import ModelAdmin, TabularInline
 from django.contrib import admin
 
 from .models import (
@@ -12,7 +13,7 @@ from .models import (
 # --------------------------------------------------
 # INLINE ADMIN CLASSES
 # --------------------------------------------------
-class RecipeIngredientInline(admin.TabularInline):
+class RecipeIngredientInline(TabularInline):
     """Manage recipe ingredients directly within a recipe."""
 
     model = RecipeIngredient
@@ -41,7 +42,7 @@ class RecipeIngredientInline(admin.TabularInline):
     max_num = 50
 
 
-class CommentInline(admin.TabularInline):
+class CommentInline(TabularInline):
     """Display comments within a recipe."""
 
     model = Comment
@@ -55,7 +56,7 @@ class CommentInline(admin.TabularInline):
 
 
 @admin.register(Recipe)
-class RecipeAdmin(admin.ModelAdmin):
+class RecipeAdmin(ModelAdmin):
     """Customize recipe management."""
 
     list_display = [
@@ -141,7 +142,7 @@ class RecipeAdmin(admin.ModelAdmin):
 
 
 @admin.register(RecipeIngredient)
-class RecipeIngredientAdmin(admin.ModelAdmin):
+class RecipeIngredientAdmin(ModelAdmin):
     """Manage recipe ingredient relationships."""
 
     list_display = [
@@ -181,7 +182,7 @@ class RecipeIngredientAdmin(admin.ModelAdmin):
 
 
 @admin.register(Ingredient)
-class IngredientAdmin(admin.ModelAdmin):
+class IngredientAdmin(ModelAdmin):
     """Manage ingredients."""
 
     list_display = ["name"]
@@ -199,7 +200,7 @@ class IngredientAdmin(admin.ModelAdmin):
 
 
 @admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
+class CategoryAdmin(ModelAdmin):
     """Manage recipe categories."""
 
     list_display = ["name"]
@@ -215,7 +216,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Comment)
-class CommentAdmin(admin.ModelAdmin):
+class CommentAdmin(ModelAdmin):
     """Manage recipe comments."""
 
     list_display = ["recipe", "id"]
@@ -225,3 +226,18 @@ class CommentAdmin(admin.ModelAdmin):
     list_filter = ["recipe"]
 
     list_per_page = 25
+
+
+from .models import ContactSubmission
+
+
+@admin.register(ContactSubmission)
+class ContactSubmissionAdmin(ModelAdmin):
+    list_display = ("subject", "email", "user", "status", "created_at")
+    list_filter = ("status", "subject", "created_at")
+    search_fields = ("email", "first_name", "last_name", "message", "user__username")
+    readonly_fields = ("user", "first_name", "last_name", "email", "subject", "message", "created_at")
+    list_per_page = 25
+
+    def has_add_permission(self, request):
+        return False

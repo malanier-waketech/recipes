@@ -1,0 +1,95 @@
+/* Scoped dashboard styling; Unfold controls the remaining admin interface. */
+.eats-dashboard { --eats-bg:#f7f5ed; --eats-card:#fff; --eats-ink:#294c38; --eats-muted:#596958; --eats-border:#dce7d7; color:var(--eats-ink); background:var(--eats-bg); padding:clamp(12px,2vw,28px); border-radius:16px; display:grid; gap:20px; }
+.dark .eats-dashboard { --eats-bg:#18251e; --eats-card:#22352a; --eats-ink:#e8eee3; --eats-muted:#c5d8bf; --eats-border:#405749; }
+.eats-hero h1 { font: bold clamp(24px,3vw,36px) Georgia,serif; margin:8px 0; }
+.eats-hero p,.eats-panel p { color:var(--eats-muted); }
+.eats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; }
+.eats-card,.eats-panel { background:var(--eats-card); border:1px solid var(--eats-border); border-radius:14px; padding:20px; }
+.eats-card { display:flex; flex-direction:column; gap:8px; text-decoration:none; }
+.eats-card:hover { border-color:#83a77c; }
+.eats-card strong { font-size:30px; line-height:1.2; }
+.eats-card .material-symbols-outlined { color:#83a77c; }
+.eats-panel h2 { font:bold 21px Georgia,serif; margin-bottom:12px; }
+.eats-record,.eats-bar-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--eats-border); }
+.eats-bar-row > span { min-width:80px; }
+.eats-track { flex:1; background:var(--eats-border); height:12px; border-radius:8px; overflow:hidden; }
+.eats-bar { height:100%; background:#527653; border-radius:8px; }
+
+/* ==========================================
+   CTRL + ALT + EATS ADMIN BRANDING
+   ========================================== */
+
+/* Main page background */
+html:not(.dark) body {
+    background-color: #f7f5ed !important;
+    color: #344b38;
+}
+
+/* Sidebar */
+html:not(.dark) #nav-sidebar {
+    background-color: #e8eee3 !important;
+    border-right: 1px solid #d6dfd2;
+}
+
+/* Sidebar navigation links */
+html:not(.dark) #nav-sidebar a {
+    color: #294c38;
+}
+
+/* Sidebar hover effect */
+html:not(.dark) #nav-sidebar a:hover {
+    background-color: #d6dfd2 !important;
+    color: #294c38 !important;
+}
+
+/* Selected navigation item */
+html:not(.dark) #nav-sidebar a[aria-current="page"] {
+    background-color: #38634a !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+}
+
+/* Dashboard cards */
+.eats-card {
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(41, 76, 56, 0.08);
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.eats-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(41, 76, 56, 0.15);
+}
+
+/* Dashboard statistic numbers */
+html:not(.dark) .eats-card strong {
+    color: #294c38;
+}
+
+/* Dashboard icons */
+.eats-card .material-symbols-outlined {
+    color: #527653;
+    font-size: 28px;
+}
+
+/* Dashboard panels */
+.eats-panel {
+    box-shadow: 0 4px 12px rgba(41, 76, 56, 0.08);
+}
+
+/* Dashboard headings */
+html:not(.dark) .eats-hero h1,
+html:not(.dark) .eats-panel h2 {
+    color: #294c38;
+    font-family: Georgia, serif;
+}
+
+/* Dark mode */
+.dark #nav-sidebar {
+    background-color: #203e2d !important;
+}
+
+.dark body {
+    background-color: #18251e;
+}

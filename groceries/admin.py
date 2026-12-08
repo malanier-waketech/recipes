@@ -1,9 +1,10 @@
+from unfold.admin import ModelAdmin, TabularInline
 from django.contrib import admin
 
 from .models import GroceryList, GroceryListItem
 
 
-class GroceryListItemInline(admin.TabularInline):
+class GroceryListItemInline(TabularInline):
     """Allows grocery items to be managed within a grocery list."""
 
     model = GroceryListItem
@@ -24,7 +25,7 @@ class GroceryListItemInline(admin.TabularInline):
 
 
 @admin.register(GroceryList)
-class GroceryListAdmin(admin.ModelAdmin):
+class GroceryListAdmin(ModelAdmin):
     """Admin configuration for grocery lists."""
 
     list_display = (
@@ -92,7 +93,7 @@ class GroceryListAdmin(admin.ModelAdmin):
 
 
 @admin.register(GroceryListItem)
-class GroceryListItemAdmin(admin.ModelAdmin):
+class GroceryListItemAdmin(ModelAdmin):
     """Admin configuration for individual grocery items."""
 
     list_display = (

@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="eats-dashboard">
+  <header class="eats-hero"><p>ADMINISTRATION PORTAL</p><h1>Welcome back, {{ request.user.first_name|default:request.user.username }}!</h1><p>Here's what's cooking with your website.</p></header>
+  <div class="eats-grid">
+    {% for card in dashboard_cards %}<a class="eats-card" href="{{ card.url }}"><span class="material-symbols-outlined">{{ card.icon }}</span><strong>{{ card.value }}</strong><span>{{ card.label }}</span></a>{% empty %}<p>No dashboard statistics available for your permissions.</p>{% endfor %}
+  </div>
+  {% if show_recipes %}<section class="eats-panel"><h2>Recipe growth</h2><p>Recipes created by month</p>{% for month in recipe_months %}<div class="eats-bar-row"><span>{{ month.label }}</span><div class="eats-track"><div class="eats-bar" style="width: {{ month.width }}%"></div></div><strong>{{ month.count }}</strong></div>{% endfor %}</section>{% endif %}
+  {% if show_contacts %}<section class="eats-panel"><h2>Recent contact submissions</h2>{% for contact in recent_contacts %}<a class="eats-record" href="{% url 'admin:recipes_contactsubmission_change' contact.pk %}"><span>{{ contact.get_subject_display }} · {{ contact.created_at|date:'M j, Y' }}</span><strong>{{ contact.get_status_display }}</strong></a>{% empty %}<p>No submissions yet.</p>{% endfor %}</section>{% endif %}
+  {% if show_users %}<section class="eats-panel"><h2>Recent user registrations</h2>{% for member in recent_users %}<a class="eats-record" href="{% url 'admin:accounts_customuser_change' member.pk %}"><span>{{ member.username }}</span><span>{{ member.date_joined|date:'M j, Y' }}</span></a>{% empty %}<p>No registrations yet.</p>{% endfor %}</section>{% endif %}
+</div>
+{% endblock %}

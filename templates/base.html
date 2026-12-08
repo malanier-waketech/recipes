@@ -24,25 +24,41 @@
     <!-- Application CSS: loaded after Bootstrap -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
+    <!-- Loads seasonal styles -->
+    {% if seasonal_active %}
+        {% with "css/seasonal/"|add:seasonal_theme|add:".css" as seasonal_css %}
+            <link rel="stylesheet" href="{% static seasonal_css %}">
+        {% endwith %}
+    {% endif %}
     {% block extra_css %}{% endblock extra_css %}
 </head>
 
-<body>
+<body class="theme-{{ seasonal_theme }}">
 
-    <!-- Navigation Bar -->
-    <nav
-        class="navbar navbar-expand-lg bg-body-tertiary"
-        aria-label="Main navigation"
-    >
+    {% if seasonal_theme == "christmas" %}
+    <div class="christmas-lights" aria-hidden="true"></div>
+    <div id="christmas-snow" aria-hidden="true"></div>
+    {% endif %}
+
+        <!-- Sticky Navigation Bar -->
+        <nav
+            class="navbar navbar-expand-lg bg-body-tertiary sticky-top"
+            aria-label="Main navigation"
+        >
         <div class="container-fluid">
 
             <!-- Website Logo and Name -->
             <a class="navbar-brand" href="{% url 'home' %}">
+                <span class="seasonal-logo">
                 <img
                     src="{% static 'images/logo.png' %}"
                     alt="Ctrl + Alt + Eats Logo"
                     class="navbar-logo"
                 >
+                {% if seasonal_theme == "christmas" %}
+                <span class="christmas-hat" aria-hidden="true"></span>
+                {% endif %}
+                </span>
             </a>
 
             <!-- Mobile Navigation Toggle -->
@@ -217,6 +233,19 @@
                                     Change Password
                                 </a>
                             </li>
+                            {% if user.is_staff and user.is_active %}
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'admin:index' %}">
+                                        Administration Portal
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                            {% endif %}
+                            <li>
+                                <a class="dropdown-item" href="{% url 'contact_us' %}">
+                                    Contact Us
+                                </a>
+                            </li>
 
                             <!-- Divider -->
                             <li>
@@ -276,6 +305,12 @@
 
         </div>
     </nav>
+    {% if seasonal_theme == "christmas" %}
+    <div class="christmas-controls container text-end">
+        <button id="snow-toggle" type="button" class="btn btn-sm btn-outline-secondary" aria-pressed="false" hidden>Snowfall: off</button>
+    </div>
+    <script src="{% static 'js/seasonal/christmas.js' %}" defer></script>
+    {% endif %}
 
     <!-- Main Page Content -->
     <main class="py-4">

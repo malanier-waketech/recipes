@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Contact Us | Ctrl + Alt + Eats{% endblock title %}
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/contact_us.css' %}">
+{% endblock extra_css %}
+{% block content %}
+<section class="contact-page" aria-labelledby="contact-heading">
+    <div class="contact-shell">
+        <header class="contact-header">
+            <span class="dashboard-eyebrow">WE'D LOVE TO HEAR FROM YOU</span>
+            <h1 id="contact-heading">Contact Us</h1>
+            <p>Have a question, suggestion, or need a little help? Help us make Ctrl + Alt + Eats even better!</p>
+        </header>
+        <form method="post" class="contact-card">
+            {% csrf_token %}
+            <h2>Send us a message</h2>
+            <p class="contact-hint">Fields marked with an asterisk (*) are required.</p>
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="row g-3">
+                {% for field in form.visible_fields %}
+                <div class="col-12 {% if field.name == 'first_name' or field.name == 'last_name' %}col-md-6{% endif %}">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<div class="text-danger small" role="alert">{{ error }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+            <p class="contact-hint mt-3 mb-0">Please do not include passwords or other sensitive information.</p>
+            <div class="contact-actions">
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-success">Send Message</button>
+            </div>
+        </form>
+        <p class="contact-tagline">Good food. Great ideas. Better together.</p>
+    </div>
+</section>
+{% endblock content %}

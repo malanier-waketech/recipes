@@ -43,6 +43,7 @@ ALLOWED_HOSTS = [
 # Application definition
 
 INSTALLED_APPS = [
+    "unfold",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -85,6 +86,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "recipes.context_processors.seasonal_theme",
             ],
         },
     },
@@ -148,9 +150,10 @@ CLOUDINARY_STORAGE = {
     "API_SECRET": env.str("CLOUDINARY_API_SECRET", default=""),
     "SECURE": True,
 }
-USE_CLOUDINARY = bool(CLOUDINARY_URL or all(
-    CLOUDINARY_STORAGE[key] for key in ("CLOUD_NAME", "API_KEY", "API_SECRET")
-))
+USE_CLOUDINARY = bool(
+    CLOUDINARY_URL
+    or all(CLOUDINARY_STORAGE[key] for key in ("CLOUD_NAME", "API_KEY", "API_SECRET"))
+)
 # Omit empty credentials so the storage library can read CLOUDINARY_URL.
 CLOUDINARY_STORAGE = {key: value for key, value in CLOUDINARY_STORAGE.items() if value}
 
@@ -204,3 +207,7 @@ SECURE_PROXY_SSL_HEADER = (
 SECURE_SSL_REDIRECT = not DEBUG
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+
+
+# Branded administration portal
+from .admin_theme import UNFOLD

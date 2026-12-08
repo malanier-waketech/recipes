@@ -641,3 +641,35 @@ class CategoryDeleteView(OwnedCategoryMixin, DeleteView):
             )
             return redirect("category_list")
         return super().form_valid(form)
+
+
+from .forms import ContactForm
+from .models import ContactSubmission
+from django.utils import timezone
+from datetime import timedelta
+from django.views.decorators.http import require_http_methods
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def contact_us(request):
+    if request.method == "POST":
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            if ContactSubmission.objects.filter(
+                user=request.user, created_at__gte=timezone.now() - timedelta(hours=1)
+            ).count() >= 5:
+                form.add_error(None, "You have reached the hourly message limit. Please try again later.")
+            else:
+                submission = form.save(commit=False)
+                submission.user = request.user
+                submission.save()
+                messages.success(request, "Thank you for contacting us! Your message has been received.")
+                return redirect("contact_us")
+    else:
+        form = ContactForm(initial={
+            "first_name": request.user.first_name,
+            "last_name": request.user.last_name,
+            "email": request.user.email,
+        })
+    return render(request, "contact_us.html", {"form": form})

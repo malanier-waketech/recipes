@@ -1,0 +1,58 @@
+/* ==========================================
+   Christmas Vertical Side Decorations
+   ========================================== */
+/* 
+.theme-christmas {
+    --christmas-border-width: 60px;
+}
+
+/* Shared garland styling */
+.theme-christmas::before,
+.theme-christmas::after {
+    content: "";
+    position: fixed;
+    top: 90px;
+    bottom: 0;
+
+    width: var(--christmas-border-width);
+
+    background-repeat: repeat-y;
+    background-size: 100% auto;
+    background-position: top center;
+
+    pointer-events: none;
+    z-index: 1;
+    opacity: 1;
+}
+
+/* Left garland */
+.theme-christmas::before {
+    left: 0;
+    background-image: url(
+        "../../images/seasonal/christmas/christmas-garland-left.png"
+    );
+}
+
+/* Right garland */
+.theme-christmas::after {
+    right: 0;
+    background-image: url(
+        "../../images/seasonal/christmas/christmas-garland-right.png"
+    );
+}
+
+/* Hide when there is insufficient side space */
+@media (max-width: 1450px) {
+    .theme-christmas::before,
+    .theme-christmas::after {
+        display: none;
+    }
+}
+
+/* Hide decorations when printing */
+@media print {
+    .theme-christmas::before,
+    .theme-christmas::after {
+        display: none !important;
+    }
+} */

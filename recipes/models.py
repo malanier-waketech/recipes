@@ -166,3 +166,35 @@ class Comment(models.Model):
 
     def get_absolute_url(self):
         return reverse("recipe_list")
+
+
+class ContactSubmission(models.Model):
+    class Subject(models.TextChoices):
+        GENERAL = "general", "General Inquiry"
+        PROBLEM = "problem", "Report a Problem"
+        FEATURE = "feature", "Feature Request"
+        ACCOUNT = "account", "Account Assistance"
+        RECIPE = "recipe", "Recipe Feedback"
+        OTHER = "other", "Other"
+
+    class Status(models.TextChoices):
+        NEW = "new", "New"
+        IN_PROGRESS = "in_progress", "In Progress"
+        RESOLVED = "resolved", "Resolved"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="contact_submissions")
+    first_name = models.CharField(max_length=150, blank=True)
+    last_name = models.CharField(max_length=150, blank=True)
+    email = models.EmailField()
+    subject = models.CharField(max_length=20, choices=Subject.choices)
+    message = models.TextField(max_length=5000)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
+    admin_notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.get_subject_display()} - {self.email}"

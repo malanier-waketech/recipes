@@ -11,11 +11,13 @@ from .views import (
     RecipeListView,
     RecipeUpdateView,
     ingredient_create,
+    contact_us,
     recipe_api_import,
     recipe_api_search,
 )
 
 urlpatterns = [
+    path("contact/", contact_us, name="contact_us"),
     path("categories/", CategoryListView.as_view(), name="category_list"),
     path("categories/new/", CategoryCreateView.as_view(), name="category_new"),
     path("categories/<int:pk>/edit/", CategoryUpdateView.as_view(), name="category_edit"),
